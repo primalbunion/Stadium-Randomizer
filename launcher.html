@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>The Stadium Randomizer — Launcher</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Futura', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #132c5c 0%, #09152b 60%, #060d1c 100%);
+      color: #f1f5f9;
+      user-select: none;
+      overflow: hidden;
+    }
+    .shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      overflow: hidden;
+    }
+    .titlebar {
+      -webkit-app-region: drag;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(6, 14, 30, 0.78);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: rgba(15, 36, 74, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; }
+    .brand-title { font-size: 14px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffff; }
+    .brand-version {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: #fde68a;
+      background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 1px 6px; border-radius: 5px; line-height: 1.4;
+    }
+    .brand-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #7dd3fc; }
+    .close-btn {
+      -webkit-app-region: no-drag;
+      width: 28px; height: 28px; border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.6);
+      color: #cbd5e1; font-size: 16px; line-height: 1; cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .close-btn:hover { background: rgba(230, 57, 86, 0.28); border-color: rgba(230, 57, 86, 0.65); color: #ffffff; }
+    .body { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .intro { font-size: 12.5px; color: #bae6fd; line-height: 1.45; }
+    .mode-card {
+      width: 100%; text-align: left; padding: 15px 16px; border-radius: 10px; cursor: pointer;
+      display: flex; align-items: center; gap: 14px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .mode-card:active { transform: scale(0.99); }
+    .mode-overlay {
+      background: linear-gradient(135deg, rgba(255, 123, 0, 0.22) 0%, rgba(15, 35, 72, 0.85) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 8px 22px rgba(2, 8, 23, 0.45);
+    }
+    .mode-overlay:hover {
+      border-color: rgba(251, 191, 36, 0.92);
+      background: linear-gradient(135deg, rgba(255, 123, 0, 0.32) 0%, rgba(18, 42, 88, 0.92) 100%);
+    }
+    .mode-window {
+      background: linear-gradient(135deg, rgba(0, 184, 255, 0.16) 0%, rgba(15, 35, 72, 0.85) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 8px 22px rgba(2, 8, 23, 0.4);
+    }
+    .mode-window:hover {
+      border-color: rgba(56, 189, 248, 0.85);
+      background: linear-gradient(135deg, rgba(0, 184, 255, 0.25) 0%, rgba(18, 42, 88, 0.92) 100%);
+    }
+    .mode-icon { width: 42px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .mode-overlay .mode-icon { background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.45); color: #fbbf24; }
+    .mode-window .mode-icon { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #38bdf8; }
+    .mode-title { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #ffffff; margin-bottom: 3px; }
+    .mode-desc { font-size: 12px; color: #cbd5e1; line-height: 1.35; }
+    .hotkey-row {
+      margin-top: auto; padding: 11px 14px; border-radius: 9px;
+      background: rgba(6, 15, 33, 0.72); border: 1px solid rgba(125, 211, 252, 0.18);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hotkey-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #93c5fd; }
+    .hotkey-select {
+      background: #0b1c3d; color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; outline: none;
+    }
+    .hotkey-select:focus { border-color: #fbbf24; }
+    .footer-note { font-size: 11px; color: #94a3b8; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="titlebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 120 120" aria-hidden="true">
+            <path d="M 25.21 21.36 A 52.00 52.00 0 0 1 94.79 21.36 L 84.76 32.50 A 37.00 37.00 0 0 0 35.24 32.50 Z" fill="#fa9c1e"/>
+            <path d="M 98.03 24.54 A 52.00 52.00 0 1 1 21.97 24.54 L 32.94 34.77 A 37.00 37.00 0 1 0 87.06 34.77 Z" fill="#e2e8f0"/>
+            <path d="M 57.6 30.5 L 57.6 70.5 L 33.5 94.6 L 24.5 79.5 L 46.5 57.5 Z" fill="#e2e8f0"/>
+            <path d="M 62.4 30.5 L 62.4 70.5 L 86.5 94.6 L 95.5 79.5 L 73.5 57.5 Z" fill="#e2e8f0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <div class="brand-title">The Stadium Randomizer</div>
+            <span class="brand-version">v1.01</span>
+          </div>
+          <div class="brand-sub">Choose Launch Mode</div>
+        </div>
+      </div>
+      <button id="close-btn" class="close-btn" type="button" title="Close">&times;</button>
+    </div>
+
+    <div class="body">
+      <p class="intro">Pick how you want to run the randomizer. Overlay mode floats transparently over Borderless Windowed screens without ever reading or touching any game.</p>
+
+      <button id="btn-overlay" class="mode-card mode-overlay" type="button">
+        <div class="mode-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8"></path>
+            <path d="M12 17v4"></path>
+            <polygon points="10 7 15 10 10 13 10 7"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="mode-title">Launch Overlay Mode</div>
+          <div class="mode-desc">Transparent overlay visible on your taskbar. Toggle anytime with your hotkey, or press <strong style="color:#fde68a">ESC</strong> to minimize or close.</div>
+        </div>
+      </button>
+
+      <button id="btn-window" class="mode-card mode-window" type="button">
+        <div class="mode-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="mode-title">Standard Window (No Overlay)</div>
+          <div class="mode-desc">Opens as a normal desktop window on your taskbar—great for a second monitor or solo use.</div>
+        </div>
+      </button>
+
+      <div class="hotkey-row">
+        <label class="hotkey-label" for="hotkey-select">Overlay Toggle Hotkey</label>
+        <select id="hotkey-select" class="hotkey-select">
+          <option value="Alt+O">Alt + O</option>
+          <option value="F9">F9</option>
+          <option value="F8">F8</option>
+          <option value="Alt+R">Alt + R</option>
+          <option value="CommandOrControl+Shift+O">Ctrl + Shift + O</option>
+        </select>
+      </div>
+
+      <div class="footer-note">You can switch modes or change the hotkey anytime from the system tray icon.</div>
+    </div>
+  </div>
+
+  <script>
+    const hotkeySel = document.getElementById('hotkey-select');
+    const btnOverlay = document.getElementById('btn-overlay');
+    const btnWindow = document.getElementById('btn-window');
+    const closeBtn = document.getElementById('close-btn');
+
+    (async () => {
+      if (window.armoryLauncher) {
+        const cfg = await window.armoryLauncher.getConfig();
+        if (cfg && cfg.hotkey) {
+          hotkeySel.value = cfg.hotkey;
+        }
+      }
+    })();
+
+    hotkeySel.addEventListener('change', () => {
+      if (window.armoryLauncher) window.armoryLauncher.setHotkey(hotkeySel.value);
+    });
+    btnOverlay.addEventListener('click', () => {
+      if (window.armoryLauncher) window.armoryLauncher.launchOverlay(hotkeySel.value);
+    });
+    btnWindow.addEventListener('click', () => {
+      if (window.armoryLauncher) window.armoryLauncher.launchWindow();
+    });
+    closeBtn.addEventListener('click', () => {
+      if (window.armoryLauncher) window.armoryLauncher.quitApp();
+    });
+  </script>
+</body>
+</html>
