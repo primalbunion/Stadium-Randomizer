@@ -3292,7 +3292,7 @@
             return `
               <div class="power-reel-item" data-reel-idx="${idx}">
                 ${iconHtml}
-                <div class="text-[11px] font-bold text-white leading-tight line-clamp-2 w-full">${escapeHtml(p.name)}</div>
+                <div class="text-[10.5px] font-bold text-white leading-tight break-words px-0.5 w-full">${escapeHtml(p.name)}</div>
               </div>
             `;
           })
@@ -4987,7 +4987,7 @@
             ${iconHtml}
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex items-center justify-between gap-1.5">
-                <h5 class="font-armory text-xs sm:text-sm font-black uppercase text-white leading-snug line-clamp-2">${escapeHtml(power.name)}</h5>
+                <h5 class="font-armory text-xs sm:text-sm font-black uppercase text-white leading-snug break-words pr-1">${escapeHtml(power.name)}</h5>
                 <svg data-power-chevron class="w-3.5 h-3.5 text-sky-300/65 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
@@ -5262,11 +5262,11 @@
                     </button>
                   </div>
                 </div>
-                <div data-group-power-body="${slotKey}" class="flex items-center gap-2.5 min-w-0 min-h-[5.25rem] overflow-hidden cursor-pointer select-none group/power" title="Click to toggle description">
+                <div data-group-power-body="${slotKey}" class="flex items-center gap-2.5 min-w-0 min-h-[5.25rem] cursor-pointer select-none group/power" title="Click to toggle description">
                   ${iconHtml}
                   <div class="min-w-0 flex-1 space-y-1">
                     <div class="flex items-center justify-between gap-1.5">
-                      <h5 class="font-armory text-xs sm:text-sm font-black uppercase text-white group-hover/power:text-sky-200 leading-snug line-clamp-2 transition-colors">${escapeHtml(p.name)}</h5>
+                      <h5 class="font-armory text-xs sm:text-sm font-black uppercase text-white group-hover/power:text-sky-200 leading-snug break-words pr-1 transition-colors">${escapeHtml(p.name)}</h5>
                       <svg data-power-chevron class="w-3.5 h-3.5 text-sky-300/65 group-hover/power:text-sky-200 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="6 9 12 15 18 9"></polyline>
                       </svg>
