@@ -235,6 +235,26 @@
       color: #ffffff;
     }
 
+    .armory-wing-gold-active {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.58) 0%, rgba(180, 83, 9, 0.78) 100%);
+      border: 1.5px solid #fbbf24;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .armory-wing-gold-idle {
+      background: rgba(36, 24, 10, 0.65);
+      border: 1.5px solid rgba(251, 191, 36, 0.34);
+      color: rgba(254, 243, 199, 0.82);
+    }
+
+    .armory-wing-gold-idle:hover {
+      background: rgba(217, 119, 6, 0.34);
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #ffffff;
+    }
+
+
     /* Circular orange Armory Ring Gauge (matching ARMORY CLOSING IN ring) */
     .armory-ring-btn {
       position: relative;
@@ -1045,6 +1065,17 @@
 
     <!-- ==================== SOLO MODE CONTAINER ==================== -->
     <div id="solo-mode-container" class="space-y-5">
+      <!-- Solo Sub-Tabs (Powers | Items) -->
+      <div class="flex items-center gap-2 border-b border-sky-400/20 pb-2.5">
+        <button id="solo-tab-powers-btn" type="button" aria-pressed="true" class="armory-score-wing armory-wing-blue-active px-4 py-1.5 text-xs sm:text-sm font-armory font-black uppercase tracking-wider cursor-pointer">
+          <span>HERO &amp; POWERS</span>
+        </button>
+        <button id="solo-tab-items-btn" type="button" aria-pressed="false" class="armory-score-wing armory-wing-gold-idle px-4 py-1.5 text-xs sm:text-sm font-armory font-black uppercase tracking-wider cursor-pointer">
+          <span>ITEMS</span>
+        </button>
+      </div>
+
+      <div id="solo-powers-pane" class="space-y-5">
     <!-- Step 1: Role Selector -->
     <section aria-labelledby="role-heading" class="space-y-3">
       <div class="flex items-center justify-between gap-2 px-1">
@@ -1227,10 +1258,120 @@
         <!-- History chips populated by JS -->
       </div>
     </section>
+      </div> <!-- /#solo-powers-pane -->
+
+      <div id="solo-items-pane" class="hidden space-y-5">
+        <!-- Solo Items Controls Panel -->
+        <section class="armory-panel p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="font-armory text-2xl sm:text-3xl font-black uppercase tracking-wider text-white">Solo Item Randomizer</h2>
+                <span id="items-pool-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-400/15 text-amber-200 border border-amber-400/40">69 Items</span>
+              </div>
+              <p class="text-xs text-sky-200/80 mt-0.5">Roll up to 6 universal Stadium items across Weapon, Ability, and Survival. Click any card to peek at its stats.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="px-3 py-1.5 rounded-lg bg-[#08152d]/90 border border-amber-400/35 flex items-center gap-2.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Spent</span>
+                  <span id="items-total-cost" class="font-armory text-xl font-black text-amber-300 tabular-nums">0</span>
+                </div>
+                <span id="items-remaining-wrap" class="hidden items-center gap-1.5 pl-2.5 border-l border-sky-400/25">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300/85">Left</span>
+                  <span id="items-remaining-cost" class="font-armory text-xl font-black text-emerald-300 tabular-nums">0</span>
+                </span>
+              </div>
+              <button id="items-roll-btn" type="button" class="btn-stadium-orange px-5 py-2.5 rounded-lg font-armory text-base sm:text-lg font-black uppercase tracking-wider cursor-pointer">
+                Roll Items
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 pt-1 border-t border-sky-400/15">
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Categories</div>
+              <div id="items-category-filters" class="flex flex-wrap gap-1.5">
+                <button type="button" data-item-cat="Weapon" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-amber-500/25 border-amber-400/70 text-amber-100">Weapon</button>
+                <button type="button" data-item-cat="Ability" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-purple-500/25 border-purple-400/70 text-purple-100">Ability</button>
+                <button type="button" data-item-cat="Survival" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-emerald-500/25 border-emerald-400/70 text-emerald-100">Survival</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Rarities</div>
+              <div id="items-rarity-filters" class="flex flex-wrap gap-1.5">
+                <button type="button" data-item-rarity="Common" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-emerald-500/20 border-emerald-400/65 text-emerald-200">Common</button>
+                <button type="button" data-item-rarity="Rare" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-sky-500/20 border-sky-400/65 text-sky-200">Rare</button>
+                <button type="button" data-item-rarity="Epic" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-purple-500/20 border-purple-400/65 text-purple-200">Epic</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Item Slots</div>
+              <div id="items-slot-picker" class="inline-flex items-center gap-1 p-1 rounded-lg bg-[#08152d]/85 border border-sky-400/25">
+                <button type="button" data-item-slots="1" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">1</button>
+                <button type="button" data-item-slots="2" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">2</button>
+                <button type="button" data-item-slots="3" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">3</button>
+                <button type="button" data-item-slots="4" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">4</button>
+                <button type="button" data-item-slots="5" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">5</button>
+                <button type="button" data-item-slots="6" class="px-2.5 py-1 rounded text-xs font-black btn-stadium-orange transition cursor-pointer">6</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label for="items-budget-input" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Your Stadium Cash</label>
+              <div class="flex items-center gap-1.5">
+                <input id="items-budget-input" type="number" min="0" step="250" inputmode="numeric" placeholder="Any amount (blank = ∞)" class="w-full px-3 py-1.5 rounded-lg bg-[#08152d]/90 border border-sky-400/30 text-xs font-bold text-amber-200 placeholder-sky-300/45 outline-none focus:border-amber-400 tabular-nums" />
+                <button id="items-budget-clear-btn" type="button" title="Clear budget limit" class="px-2.5 py-1.5 rounded-lg bg-blue-950/80 hover:bg-blue-900 text-[11px] font-bold text-sky-200 border border-sky-400/25 transition cursor-pointer shrink-0">&infin;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="items-unlock-all-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-blue-950/75 hover:bg-blue-900/80 text-sky-200 border border-sky-400/25 transition cursor-pointer">Unlock All</button>
+              <button id="items-copy-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-blue-950/75 hover:bg-blue-900/80 text-sky-200 border border-sky-400/25 transition cursor-pointer">Copy Build</button>
+            </div>
+            <button id="items-browse-toggle-btn" type="button" aria-expanded="false" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 transition cursor-pointer">Browse All 69 Items</button>
+          </div>
+        </section>
+
+        <section id="items-slots-section" class="space-y-3">
+          <div id="items-empty-state" class="armory-panel p-8 sm:p-10 text-center space-y-3">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 mx-auto">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </div>
+            <h3 class="font-armory text-2xl sm:text-3xl font-black uppercase tracking-wider text-white">Ready to Roll Your Stadium Build</h3>
+            <p class="text-xs sm:text-sm text-sky-200/80 max-w-md mx-auto">Click <strong class="text-amber-300">Roll Items</strong> or press <kbd class="armory-kbd">R</kbd> to randomize up to 6 universal Weapon, Ability, and Survival items.</p>
+          </div>
+          <div id="items-slots-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 items-start"></div>
+        </section>
+
+        <section id="items-browse-drawer" class="hidden armory-panel p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-armory text-xl font-black uppercase tracking-wider text-white">Universal Stadium Items Catalog</h3>
+            <input id="items-search-input" type="search" placeholder="Search items or stats..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-[#08152d]/90 border border-sky-400/30 text-xs text-white placeholder-sky-300/50 outline-none focus:border-amber-400" />
+          </div>
+          <div id="items-browse-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[28rem] overflow-y-auto pr-1"></div>
+        </section>
+      </div> <!-- /#solo-items-pane -->
     </div> <!-- /#solo-mode-container -->
 
     <!-- ==================== GROUP MODE CONTAINER ==================== -->
     <div id="group-mode-container" class="hidden space-y-5">
+      <!-- Group Sub-Tabs (Squad Powers | Squad Items) -->
+      <div class="flex items-center gap-2 border-b border-sky-400/20 pb-2.5">
+        <button id="group-tab-powers-btn" type="button" aria-pressed="true" class="armory-score-wing armory-wing-red-active px-4 py-1.5 text-xs sm:text-sm font-armory font-black uppercase tracking-wider cursor-pointer">
+          <span>SQUAD POWERS</span>
+        </button>
+        <button id="group-tab-items-btn" type="button" aria-pressed="false" class="armory-score-wing armory-wing-gold-idle px-4 py-1.5 text-xs sm:text-sm font-armory font-black uppercase tracking-wider cursor-pointer">
+          <span>SQUAD ITEMS</span>
+        </button>
+      </div>
+
+      <div id="group-powers-pane" class="space-y-5">
       <!-- Squad Setup Panel -->
       <section class="armory-panel rounded-2xl p-5 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -1324,7 +1465,98 @@
           <!-- Populated by JS -->
         </div>
       </section>
+      </div> <!-- /#group-powers-pane -->
+
+      <div id="group-items-pane" class="hidden space-y-5">
+        <!-- Squad Items Controls Panel -->
+        <section class="armory-panel p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="font-armory text-2xl sm:text-3xl font-black uppercase tracking-wider text-white">Squad Item Randomizer</h2>
+                <span id="gitems-pool-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-400/15 text-amber-200 border border-amber-400/40">69 Items</span>
+              </div>
+              <p class="text-xs text-sky-200/80 mt-0.5">Roll universal Stadium item builds for every player in your squad. Click any item to peek at its stats.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="gitems-roll-all-btn" type="button" class="btn-stadium-orange px-5 py-2.5 rounded-lg font-armory text-base sm:text-lg font-black uppercase tracking-wider cursor-pointer">
+                Roll Squad Items
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 pt-1 border-t border-sky-400/15">
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Categories</div>
+              <div id="gitems-category-filters" class="flex flex-wrap gap-1.5">
+                <button type="button" data-gitem-cat="Weapon" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-amber-500/25 border-amber-400/70 text-amber-100">Weapon</button>
+                <button type="button" data-gitem-cat="Ability" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-purple-500/25 border-purple-400/70 text-purple-100">Ability</button>
+                <button type="button" data-gitem-cat="Survival" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-emerald-500/25 border-emerald-400/70 text-emerald-100">Survival</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Rarities</div>
+              <div id="gitems-rarity-filters" class="flex flex-wrap gap-1.5">
+                <button type="button" data-gitem-rarity="Common" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-emerald-500/20 border-emerald-400/65 text-emerald-200">Common</button>
+                <button type="button" data-gitem-rarity="Rare" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-sky-500/20 border-sky-400/65 text-sky-200">Rare</button>
+                <button type="button" data-gitem-rarity="Epic" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-purple-500/20 border-purple-400/65 text-purple-200">Epic</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Slots Per Player</div>
+              <div id="gitems-slot-picker" class="inline-flex items-center gap-1 p-1 rounded-lg bg-[#08152d]/85 border border-sky-400/25">
+                <button type="button" data-gitem-slots="1" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">1</button>
+                <button type="button" data-gitem-slots="2" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">2</button>
+                <button type="button" data-gitem-slots="3" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">3</button>
+                <button type="button" data-gitem-slots="4" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">4</button>
+                <button type="button" data-gitem-slots="5" class="px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer">5</button>
+                <button type="button" data-gitem-slots="6" class="px-2.5 py-1 rounded text-xs font-black btn-stadium-orange transition cursor-pointer">6</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label for="gitems-budget-input" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Cash Per Player</label>
+              <div class="flex items-center gap-1.5">
+                <input id="gitems-budget-input" type="number" min="0" step="250" inputmode="numeric" placeholder="Any amount (blank = ∞)" class="w-full px-3 py-1.5 rounded-lg bg-[#08152d]/90 border border-sky-400/30 text-xs font-bold text-amber-200 placeholder-sky-300/45 outline-none focus:border-amber-400 tabular-nums" />
+                <button id="gitems-budget-clear-btn" type="button" title="Clear budget limit" class="px-2.5 py-1.5 rounded-lg bg-blue-950/80 hover:bg-blue-900 text-[11px] font-bold text-sky-200 border border-sky-400/25 transition cursor-pointer shrink-0">&infin;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="gitems-unlock-all-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-blue-950/75 hover:bg-blue-900/80 text-sky-200 border border-sky-400/25 transition cursor-pointer">Unlock All</button>
+              <button id="gitems-copy-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-blue-950/75 hover:bg-blue-900/80 text-sky-200 border border-sky-400/25 transition cursor-pointer">Copy Squad Builds</button>
+            </div>
+            <button id="gitems-browse-toggle-btn" type="button" aria-expanded="false" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 transition cursor-pointer">Browse All 69 Items</button>
+          </div>
+        </section>
+
+        <section id="gitems-squad-section" class="space-y-3">
+          <div id="gitems-empty-state" class="armory-panel p-8 sm:p-10 text-center space-y-3">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 mx-auto">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </div>
+            <h3 class="font-armory text-2xl sm:text-3xl font-black uppercase tracking-wider text-white">Ready to Roll Squad Item Builds</h3>
+            <p class="text-xs sm:text-sm text-sky-200/80 max-w-md mx-auto">Click <strong class="text-amber-300">Roll Squad Items</strong> or press <kbd class="armory-kbd">R</kbd> to roll item loadouts for all players in your squad.</p>
+          </div>
+          <div id="gitems-squad-grid" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"></div>
+        </section>
+
+        <section id="gitems-browse-drawer" class="hidden armory-panel p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-armory text-xl font-black uppercase tracking-wider text-white">Universal Stadium Items Catalog</h3>
+            <input id="gitems-search-input" type="search" placeholder="Search items or stats..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-[#08152d]/90 border border-sky-400/30 text-xs text-white placeholder-sky-300/50 outline-none focus:border-amber-400" />
+          </div>
+          <div id="gitems-browse-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[28rem] overflow-y-auto pr-1"></div>
+        </section>
+      </div> <!-- /#group-items-pane -->
     </div> <!-- /#group-mode-container -->
+
+
 
     <!-- Bottom In-Game Armory Keybind Bar -->
     <footer class="pt-4 mt-2 border-t border-sky-300/15 flex flex-wrap items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider text-slate-300/80 select-none">
@@ -4208,7 +4440,13 @@
         if (e.key === 'r' || e.key === 'R') {
           e.preventDefault();
           if (groupState.mode === 'group') {
-            rollWholeSquad();
+            if (groupItemsState.subTab === 'items') {
+              rollGroupStadiumItems();
+            } else {
+              rollWholeSquad();
+            }
+          } else if (itemsState.subTab === 'items') {
+            rollStadiumItems();
           } else if (state.selectedRole) {
             rollHeroAndPowers(state.selectedRole);
           } else {
@@ -4434,7 +4672,7 @@
 
       function setAppMode(mode) {
         if (mode === groupState.mode) return;
-        if (mode === 'group') {
+        if (mode !== 'solo') {
           clearRollTimers();
           if (state.isRolling) {
             state.isRolling = false;
@@ -4458,9 +4696,10 @@
         groupEl.soloBtn.setAttribute('aria-pressed', String(!isGroup));
         groupEl.groupBtn.setAttribute('aria-pressed', String(isGroup));
 
+        groupEl.soloBtn.className = `armory-score-wing ${!isGroup ? 'armory-wing-blue-active' : 'armory-wing-blue-idle'} px-4 sm:px-5 py-2 text-xs sm:text-sm font-armory font-black uppercase tracking-wider`;
+        groupEl.groupBtn.className = `armory-score-wing ${isGroup ? 'armory-wing-red-active' : 'armory-wing-red-idle'} px-4 sm:px-5 py-2 text-xs sm:text-sm font-armory font-black uppercase tracking-wider`;
+
         if (isGroup) {
-          groupEl.groupBtn.className = 'armory-score-wing armory-wing-red-active px-4 sm:px-5 py-2 text-xs sm:text-sm font-armory font-black uppercase tracking-wider';
-          groupEl.soloBtn.className = 'armory-score-wing armory-wing-blue-idle px-4 sm:px-5 py-2 text-xs sm:text-sm font-armory font-black uppercase tracking-wider';
           groupEl.modeHint.textContent = 'Set up 2–5 players and roll a full duplicate-free Stadium squad.';
           const hudSub = document.getElementById('hud-hero-subtitle');
           if (hudSub) hudSub.textContent = `SQUAD MODE (${groupState.size} PLAYERS)`;
@@ -4478,10 +4717,9 @@
             });
             renderGroupResults(false);
           }
+          if (typeof renderGroupItemsUI === 'function') renderGroupItemsUI();
         } else {
-          groupEl.soloBtn.className = 'armory-score-wing armory-wing-blue-active px-4 sm:px-5 py-2 text-xs sm:text-sm font-armory font-black uppercase tracking-wider';
-          groupEl.groupBtn.className = 'armory-score-wing armory-wing-red-idle px-4 sm:px-5 py-2 text-xs sm:text-sm font-armory font-black uppercase tracking-wider';
-          groupEl.modeHint.textContent = 'Roll a hero and 4 Stadium Powers for yourself, or switch to Group Mode for your squad.';
+          groupEl.modeHint.textContent = 'Roll a hero and 4 Stadium Powers for yourself, or switch to Group or Items mode.';
           const hudSub = document.getElementById('hud-hero-subtitle');
           if (hudSub) hudSub.textContent = state.currentHero ? state.currentHero.name.toUpperCase() : 'STADIUM RANDOMIZER';
           const hudPortrait = document.getElementById('hud-portrait-box');
@@ -5553,6 +5791,1011 @@
       });
       updateRerollSpeedUI();
 
+
+      // ==================== STADIUM ITEMS RANDOMIZER ====================
+      const STADIUM_ITEMS = [{"id": "w_compensator", "name": "Compensator", "category": "Weapon", "rarity": "Common", "cost": 1000, "desc": "5% Weapon Power."}, {"id": "w_plasma_converter", "name": "Plasma Converter", "category": "Weapon", "rarity": "Common", "cost": 1000, "desc": "10% Weapon Lifesteal."}, {"id": "w_weapon_grease", "name": "Weapon Grease", "category": "Weapon", "rarity": "Common", "cost": 1000, "desc": "5% Attack Speed."}, {"id": "w_ammo_reserves", "name": "Ammo Reserves", "category": "Weapon", "rarity": "Common", "cost": 1500, "desc": "20% Max Ammo."}, {"id": "w_frenzy_amplifier", "name": "Frenzy Amplifier", "category": "Weapon", "rarity": "Common", "cost": 1500, "desc": "Eliminations grant 10% Attack Speed and 10% Move Speed for 3s."}, {"id": "w_aftermarket_firing_pin", "name": "Aftermarket Firing Pin", "category": "Weapon", "rarity": "Rare", "cost": 3750, "desc": "10% Attack Speed, 5% Move Speed."}, {"id": "w_advanced_nanobiotics", "name": "Advanced Nanobiotics", "category": "Weapon", "rarity": "Rare", "cost": 4000, "desc": "5% Weapon Power. After healing an ally, gain 10% Attack Speed for 3s."}, {"id": "w_shieldbuster", "name": "Shieldbuster", "category": "Weapon", "rarity": "Rare", "cost": 4000, "desc": "5% Weapon Power. After dealing damage to Shields or Armor, gain 15% Attack Speed for 1s."}, {"id": "w_stockpile", "name": "Stockpile", "category": "Weapon", "rarity": "Rare", "cost": 4000, "desc": "5% Attack Speed, 25% Max Ammo."}, {"id": "w_technoleech", "name": "Technoleech", "category": "Weapon", "rarity": "Rare", "cost": 4500, "desc": "5% Weapon Power, 10% Weapon Lifesteal."}, {"id": "w_icy_coolant", "name": "Icy Coolant", "category": "Weapon", "rarity": "Rare", "cost": 5000, "desc": "10% Weapon Power, 5% Cooldown Reduction."}, {"id": "w_talon_mod_module", "name": "Talon Modification Module", "category": "Weapon", "rarity": "Rare", "cost": 5500, "desc": "15% Weapon Power."}, {"id": "w_codebreaker", "name": "Codebreaker", "category": "Weapon", "rarity": "Epic", "cost": 9000, "desc": "15% Weapon Power. Ignore 50% of Armor's damage reduction."}, {"id": "w_salvaged_slugs", "name": "Salvaged Slugs", "category": "Weapon", "rarity": "Epic", "cost": 9500, "desc": "10% Attack Speed, 25% increased damage to Barriers. 40% chance on Barrier hit to restore 1 ammo."}, {"id": "w_volskaya_ordnance", "name": "Volskaya Ordnance", "category": "Weapon", "rarity": "Epic", "cost": 9500, "desc": "10% Attack Speed. Deal 3% increased Weapon Damage per 100 Max Life the enemy has over you (up to 15%)."}, {"id": "w_commanders_clip", "name": "Commander's Clip", "category": "Weapon", "rarity": "Epic", "cost": 10000, "desc": "10% Attack Speed, 40% Max Ammo. When you use an ability, restore 10% of your Max Ammo."}, {"id": "w_weapon_jammer", "name": "Weapon Jammer", "category": "Weapon", "rarity": "Epic", "cost": 10000, "desc": "10% Weapon Power. Dealing weapon damage negates 10% of the target's bonus Attack Speed and increases yours by 10% for 2s."}, {"id": "w_amaris_antidote", "name": "Amari's Antidote", "category": "Weapon", "rarity": "Epic", "cost": 11000, "desc": "25 Health, 15% Weapon Power. While healing an ally below 50% Life, deal 15% increased Weapon Healing."}, {"id": "w_booster_jets", "name": "Booster Jets", "category": "Weapon", "rarity": "Epic", "cost": 11000, "desc": "20% Attack Speed. When you use an ability, gain 20% Move Speed for 2s."}, {"id": "w_elsaka_suppressor", "name": "El-Sa'ka Suppressor", "category": "Weapon", "rarity": "Epic", "cost": 11000, "desc": "10% Weapon Power. Critical Hits apply 30% Healing Reduction for 2s."}, {"id": "w_hardlight_accelerator", "name": "Hardlight Accelerator", "category": "Weapon", "rarity": "Epic", "cost": 11000, "desc": "10% Weapon Power, 10% Cooldown Reduction. When you use an ability, gain 5% Weapon Power for 3s, stacking up to 3 times."}, {"id": "w_the_closer", "name": "The Closer", "category": "Weapon", "rarity": "Epic", "cost": 13000, "desc": "20% Weapon Power, 10% Critical Damage. Critical Hits reveal the target for 3s."}, {"id": "w_eye_of_the_spider", "name": "Eye of the Spider", "category": "Weapon", "rarity": "Epic", "cost": 13500, "desc": "25% Weapon Power. Deal 10% increased damage to enemies below 30% Life."}, {"id": "a_charged_plating", "name": "Charged Plating", "category": "Ability", "rarity": "Common", "cost": 1000, "desc": "After you spend your Ultimate Charge, gain 25 Armor and 10% Ability Power for the rest of the round."}, {"id": "a_shady_spectacles", "name": "Shady Spectacles", "category": "Ability", "rarity": "Common", "cost": 1000, "desc": "10% Ability Lifesteal."}, {"id": "a_power_playbook", "name": "Power Playbook", "category": "Ability", "rarity": "Common", "cost": 1000, "desc": "10% Ability Power."}, {"id": "a_winning_attitude", "name": "Winning Attitude", "category": "Ability", "rarity": "Common", "cost": 1500, "desc": "25 Health. When you die, gain 15% Ultimate Charge."}, {"id": "a_custom_stock", "name": "Custom Stock", "category": "Ability", "rarity": "Rare", "cost": 3750, "desc": "5% Weapon Power, 10% Ability Power."}, {"id": "a_junker_whatchamajig", "name": "Junker Whatchamajig", "category": "Ability", "rarity": "Rare", "cost": 4000, "desc": "25% Starting Ultimate Charge."}, {"id": "a_wrist_wraps", "name": "Wrist Wraps", "category": "Ability", "rarity": "Rare", "cost": 4000, "desc": "5% Ability Power, 10% Attack Speed."}, {"id": "a_biolight_overflow", "name": "Biolight Overflow", "category": "Ability", "rarity": "Rare", "cost": 4000, "desc": "5% Ability Power. When you spend your Ultimate Charge, grant nearby allies 50 Overhealth for 3s."}, {"id": "a_energized_bracers", "name": "Energized Bracers", "category": "Ability", "rarity": "Rare", "cost": 4000, "desc": "10% Ability Power, 10% Ability Lifesteal."}, {"id": "a_multi_tool", "name": "Multi-Tool", "category": "Ability", "rarity": "Rare", "cost": 5000, "desc": "5% Ability Power, 10% Cooldown Reduction."}, {"id": "a_nano_cola", "name": "Nano Cola", "category": "Ability", "rarity": "Rare", "cost": 5500, "desc": "20% Ability Power."}, {"id": "a_three_tap_tommygun", "name": "Three-Tap Tommygun", "category": "Ability", "rarity": "Epic", "cost": 9500, "desc": "10% Ability Power, 10% Attack Speed. After using an ability, your next 3 weapon hits deal bonus damage equal to 3% of the target's Life."}, {"id": "a_biotech_maximizer", "name": "Biotech Maximizer", "category": "Ability", "rarity": "Epic", "cost": 10000, "desc": "25 Health, 10% Ability Power. When you use an ability that heals, reduce its cooldown by 5% for each unique ally it heals."}, {"id": "a_catalytic_crystal", "name": "Catalytic Crystal", "category": "Ability", "rarity": "Epic", "cost": 10000, "desc": "15% Ability Power. Ability Damage and Healing grant 20% more Ultimate Charge."}, {"id": "a_lumerico_fusion_drive", "name": "Lumerico Fusion Drive", "category": "Ability", "rarity": "Epic", "cost": 10000, "desc": "50 Armor, 15% Ability Power. When you use an ability, restore 50 Armor or Shields over 2s."}, {"id": "a_superflexor", "name": "Superflexor", "category": "Ability", "rarity": "Epic", "cost": 10000, "desc": "25 Health, 10% Weapon Power. Dealing Weapon Damage or Healing grants 5% Ability Power for 3s, stacking up to 5 times."}, {"id": "a_cybervenom", "name": "Cybervenom", "category": "Ability", "rarity": "Epic", "cost": 10500, "desc": "10% Ability Power, 5% Cooldown Reduction. Dealing Ability Damage applies 30% Healing Reduction for 2s."}, {"id": "a_iridescent_iris", "name": "Iridescent Iris", "category": "Ability", "rarity": "Epic", "cost": 11000, "desc": "20% Ability Power, 10% Cooldown Reduction. After spending Ultimate Charge, gain 100 Overhealth for 3s."}, {"id": "a_liquid_nitrogen", "name": "Liquid Nitrogen", "category": "Ability", "rarity": "Epic", "cost": 11000, "desc": "25 Health, 10% Ability Power. Dealing Ability Damage slows the target's Move Speed by 20% for 3s."}, {"id": "a_mark_of_the_kitsune", "name": "Mark of the Kitsune", "category": "Ability", "rarity": "Epic", "cost": 11000, "desc": "10% Ability Power. When you use an ability, your next instance of Weapon Damage or Healing deals 25 bonus damage or healing."}, {"id": "a_champions_kit", "name": "Champion's Kit", "category": "Ability", "rarity": "Epic", "cost": 13500, "desc": "40% Ability Power."}, {"id": "s_adrenaline_shot", "name": "Adrenaline Shot", "category": "Survival", "rarity": "Common", "cost": 1000, "desc": "10 Health. Health Packs grant 20% Move Speed for 5s and 50 Overhealth."}, {"id": "s_electrolytes", "name": "Electrolytes", "category": "Survival", "rarity": "Common", "cost": 1000, "desc": "At the start of the round, gain 100 unrecoverable Overhealth."}, {"id": "s_running_shoes", "name": "Running Shoes", "category": "Survival", "rarity": "Common", "cost": 1000, "desc": "At the start of the round and when you first respawn, gain 20% Move Speed for 10s while out of combat."}, {"id": "s_field_rations", "name": "Field Rations", "category": "Survival", "rarity": "Common", "cost": 1000, "desc": "While on the objective, restore 8 Life every 1s."}, {"id": "s_first_aid_kit", "name": "First Aid Kit", "category": "Survival", "rarity": "Common", "cost": 1500, "desc": "25 Shields. Reduce the time before your Life begins regenerating by 33%."}, {"id": "s_heartbeat_sensor", "name": "Heartbeat Sensor", "category": "Survival", "rarity": "Common", "cost": 1500, "desc": "5% Move Speed. Enemies below 30% Life are revealed to you."}, {"id": "s_siphon_gloves", "name": "Siphon Gloves", "category": "Survival", "rarity": "Common", "cost": 1500, "desc": "Quick Melee damage heals for 25 Life."}, {"id": "s_armored_vest", "name": "Armored Vest", "category": "Survival", "rarity": "Common", "cost": 1500, "desc": "25 Armor."}, {"id": "s_reinforced_titanium", "name": "Reinforced Titanium", "category": "Survival", "rarity": "Rare", "cost": 3750, "desc": "25 Shields. While you have Shields, take 10% reduced Ability Damage."}, {"id": "s_cushioned_padding", "name": "Cushioned Padding", "category": "Survival", "rarity": "Rare", "cost": 4000, "desc": "25 Shields, 40% incoming negative effect duration. When affected by Stun, Sleep, or Hinder, restore 10% of your Max Life over 3s."}, {"id": "s_ironclad_exhaust_ports", "name": "Ironclad Exhaust Ports", "category": "Survival", "rarity": "Rare", "cost": 4000, "desc": "5% Cooldown Reduction. When you use an ability, gain 25 Overhealth over 3s."}, {"id": "s_vital_e_tee", "name": "Vital-E-Tee", "category": "Survival", "rarity": "Rare", "cost": 4000, "desc": "10 Armor. Convert 100 Health into Armor."}, {"id": "s_vishkar_condenser", "name": "Vishkar Condenser", "category": "Survival", "rarity": "Rare", "cost": 4000, "desc": "25 Shields. Convert 100 Health into Shields."}, {"id": "s_crusader_hydraulics", "name": "Crusader Hydraulics", "category": "Survival", "rarity": "Rare", "cost": 4500, "desc": "25 Armor. While you have Armor, take 10% reduced Weapon Damage."}, {"id": "s_iron_eyes", "name": "Iron Eyes", "category": "Survival", "rarity": "Rare", "cost": 4500, "desc": "25 Shields. Take 15% reduced damage from Critical Hits."}, {"id": "s_meka_z_series", "name": "MEKA Z-Series", "category": "Survival", "rarity": "Rare", "cost": 5000, "desc": "8% Health, Armor, and Shields."}, {"id": "s_geneticists_vial", "name": "Geneticist's Vial", "category": "Survival", "rarity": "Epic", "cost": 9000, "desc": "25 Health. The first time you would die each round, revive with 200 Life after 3s."}, {"id": "s_bloodbound", "name": "Bloodbound", "category": "Survival", "rarity": "Epic", "cost": 9500, "desc": "50 Health. The last enemy to deal a final blow to you is revealed when nearby. Deal 10% more damage to them and take 10% reduced damage from them."}, {"id": "s_divine_intervention", "name": "Divine Intervention", "category": "Survival", "rarity": "Epic", "cost": 9500, "desc": "50 Shields. When you take more than 100 damage at once, restore 15% of damage taken and start regenerating Shields."}, {"id": "s_gloomgauntlet", "name": "Gloomgauntlet", "category": "Survival", "rarity": "Epic", "cost": 9500, "desc": "50 Armor, 15% Melee Damage. Melee damage grants 10% Move Speed and restores 5% of Max Life over 2s."}, {"id": "s_martian_mender", "name": "Martian Mender", "category": "Survival", "rarity": "Epic", "cost": 10000, "desc": "25 Health, 10% Cooldown Reduction. Restore 3% of your Life every 1s."}, {"id": "s_phantasmic_flux", "name": "Phantasmic Flux", "category": "Survival", "rarity": "Epic", "cost": 10000, "desc": "10% Weapon Power, 10% Ability Power, 15% Weapon & Ability Lifesteal. While at full Life, Lifesteal grants up to 100 Overhealth."}, {"id": "s_rustung_von_wilhelm", "name": "Rüstung von Wilhelm", "category": "Survival", "rarity": "Epic", "cost": 10000, "desc": "15% Health, Armor, and Shields. While below 30% Life, gain 10% Damage Reduction."}, {"id": "s_vanadium_injection", "name": "Vanadium Injection", "category": "Survival", "rarity": "Epic", "cost": 10000, "desc": "50 Shields. While at 100% Ultimate Charge, gain 10% Weapon Power, Ability Power, Attack Speed, Cooldown Reduction, and Move Speed."}, {"id": "s_nebula_conduit", "name": "Nebula Conduit", "category": "Survival", "rarity": "Epic", "cost": 11000, "desc": "50 Health, 10% Weapon Power. Prevent 15% of incoming damage and instead take that prevented damage over 3s."}, {"id": "s_ogundimu_reduction_field", "name": "Ogundimu Reduction Field", "category": "Survival", "rarity": "Epic", "cost": 11000, "desc": "50 Armor. When you take damage, gain 0.5% Damage Reduction for 1s, stacking up to 20 times."}];
+
+      const ITEM_CAT_STYLE = {
+        Weapon: {
+          badge: 'bg-amber-500/20 text-amber-200 border-amber-400/50',
+          filterOn: 'bg-amber-500/25 border-amber-400/70 text-amber-100',
+          filterOff: 'bg-[#08152d]/65 border-sky-400/20 text-slate-400 hover:text-sky-100',
+          icon: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg>'
+        },
+        Ability: {
+          badge: 'bg-purple-500/20 text-purple-200 border-purple-400/50',
+          filterOn: 'bg-purple-500/25 border-purple-400/70 text-purple-100',
+          filterOff: 'bg-[#08152d]/65 border-sky-400/20 text-slate-400 hover:text-sky-100',
+          icon: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+        },
+        Survival: {
+          badge: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50',
+          filterOn: 'bg-emerald-500/25 border-emerald-400/70 text-emerald-100',
+          filterOff: 'bg-[#08152d]/65 border-sky-400/20 text-slate-400 hover:text-sky-100',
+          icon: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+        }
+      };
+
+      const ITEM_RARITY_STYLE = {
+        Common: {
+          badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/55',
+          border: 'border-emerald-400/40',
+          filterOn: 'bg-emerald-500/20 border-emerald-400/65 text-emerald-200',
+          filterOff: 'bg-[#08152d]/65 border-sky-400/20 text-slate-400 hover:text-sky-100'
+        },
+        Rare: {
+          badge: 'bg-sky-500/15 text-sky-300 border-sky-400/55',
+          border: 'border-sky-400/45',
+          filterOn: 'bg-sky-500/20 border-sky-400/65 text-sky-200',
+          filterOff: 'bg-[#08152d]/65 border-sky-400/20 text-slate-400 hover:text-sky-100'
+        },
+        Epic: {
+          badge: 'bg-purple-500/15 text-purple-300 border-purple-400/60',
+          border: 'border-purple-400/50',
+          filterOn: 'bg-purple-500/20 border-purple-400/65 text-purple-200',
+          filterOff: 'bg-[#08152d]/65 border-sky-400/20 text-slate-400 hover:text-sky-100'
+        }
+      };
+
+      const itemsState = {
+        subTab: 'powers', // 'powers' | 'items'
+        categories: ['Weapon', 'Ability', 'Survival'],
+        rarities: ['Common', 'Rare', 'Epic'],
+        slotCount: 6,
+        budget: 0,
+        slots: [], // array of item IDs
+        lockedSlots: [false, false, false, false, false, false],
+        revealedSlots: new Set(),
+        showBrowse: false,
+        searchQuery: ''
+      };
+
+      const itemsEl = {
+        poolBadge: document.getElementById('items-pool-badge'),
+        totalCost: document.getElementById('items-total-cost'),
+        rollBtn: document.getElementById('items-roll-btn'),
+        catFilters: document.getElementById('items-category-filters'),
+        rarityFilters: document.getElementById('items-rarity-filters'),
+        slotPicker: document.getElementById('items-slot-picker'),
+        budgetInput: document.getElementById('items-budget-input'),
+        budgetClearBtn: document.getElementById('items-budget-clear-btn'),
+        remainingWrap: document.getElementById('items-remaining-wrap'),
+        remainingCost: document.getElementById('items-remaining-cost'),
+        unlockAllBtn: document.getElementById('items-unlock-all-btn'),
+        copyBtn: document.getElementById('items-copy-btn'),
+        browseToggleBtn: document.getElementById('items-browse-toggle-btn'),
+        emptyState: document.getElementById('items-empty-state'),
+        slotsGrid: document.getElementById('items-slots-grid'),
+        browseDrawer: document.getElementById('items-browse-drawer'),
+        searchInput: document.getElementById('items-search-input'),
+        browseGrid: document.getElementById('items-browse-grid')
+      };
+
+      function getItemById(id) {
+        return STADIUM_ITEMS.find((it) => it.id === id) || null;
+      }
+
+      function getEligibleItems() {
+        return STADIUM_ITEMS.filter(
+          (it) => itemsState.categories.includes(it.category) && itemsState.rarities.includes(it.rarity)
+        );
+      }
+
+      function formatCash(num) {
+        return Number(num || 0).toLocaleString('en-US');
+      }
+
+      function pickRandomItemSubset(pool, count, excludedIds, maxBudget) {
+        const available = pool.filter((it) => !excludedIds.has(it.id));
+        if (available.length === 0 || count <= 0) return [];
+        const shuffled = [...available];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        if (!maxBudget || maxBudget <= 0) {
+          return shuffled.slice(0, count);
+        }
+        // Filter to items that can individually fit in maxBudget
+        const affordable = available.filter((it) => it.cost <= maxBudget);
+        if (affordable.length === 0) return [];
+        // Run 60 randomized draws and pick randomly among the top budget-utilizing fits
+        const trials = [];
+        let maxSpent = 0;
+        for (let attempt = 0; attempt < 60; attempt++) {
+          const cand = [...affordable];
+          for (let i = cand.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cand[i], cand[j]] = [cand[j], cand[i]];
+          }
+          const picked = [];
+          let spent = 0;
+          for (const item of cand) {
+            if (picked.length >= count) break;
+            if (spent + item.cost <= maxBudget) {
+              picked.push(item);
+              spent += item.cost;
+            }
+          }
+          if (picked.length > 0) {
+            if (spent > maxSpent) maxSpent = spent;
+            trials.push({ picked, spent });
+          }
+        }
+        if (trials.length === 0) return [];
+        // Choose randomly among trials that utilize at least 75% of the best spend achieved (keeps builds varied & exciting)
+        const floorSpent = maxSpent * 0.75;
+        const goodTrials = trials.filter((t) => t.spent >= floorSpent);
+        const chosen = goodTrials[Math.floor(Math.random() * goodTrials.length)] || trials[0];
+        return chosen.picked;
+      }
+
+      function rollStadiumItems() {
+        const pool = getEligibleItems();
+        if (pool.length === 0) {
+          showToast('Enable at least one Category and Rarity first.');
+          return;
+        }
+        const targetCount = itemsState.slotCount;
+        const nextSlots = new Array(targetCount).fill(null);
+        const usedIds = new Set();
+        let lockedCost = 0;
+
+        for (let i = 0; i < targetCount; i++) {
+          if (itemsState.lockedSlots[i] && itemsState.slots[i]) {
+            const existing = getItemById(itemsState.slots[i]);
+            if (existing) {
+              nextSlots[i] = existing.id;
+              usedIds.add(existing.id);
+              lockedCost += existing.cost;
+            }
+          }
+        }
+
+        const openIndices = [];
+        for (let i = 0; i < targetCount; i++) {
+          if (!nextSlots[i]) openIndices.push(i);
+        }
+
+        if (openIndices.length === 0) {
+          SFX.playLockedBounce();
+          showToast('All active item slots are locked!');
+          return;
+        }
+
+        if (itemsState.budget > 0 && lockedCost > itemsState.budget) {
+          SFX.playLockedBounce();
+          showToast(`Locked items (${formatCash(lockedCost)}) already exceed your ${formatCash(itemsState.budget)} Cash.`);
+          return;
+        }
+        const remainingBudget = itemsState.budget > 0 ? Math.max(0, itemsState.budget - lockedCost) : 0;
+        const picked = pickRandomItemSubset(pool, openIndices.length, usedIds, remainingBudget);
+
+        if (itemsState.budget > 0 && picked.length === 0 && lockedCost === 0) {
+          const cheapest = Math.min(...pool.map((it) => it.cost));
+          SFX.playLockedBounce();
+          showToast(`Not enough Cash for any eligible item (cheapest is ${formatCash(cheapest)}).`);
+          return;
+        }
+
+        openIndices.forEach((slotIdx, pIdx) => {
+          if (picked[pIdx]) {
+            nextSlots[slotIdx] = picked[pIdx].id;
+            itemsState.revealedSlots.delete(slotIdx);
+          }
+        });
+
+        itemsState.slots = nextSlots.filter(Boolean);
+        SFX.playMysteryQueue();
+        setTimeout(() => SFX.playPowerLand(), 140);
+        renderItemsUI();
+
+        if (itemsState.budget > 0 && itemsState.slots.length < targetCount) {
+          showToast(`Fit ${itemsState.slots.length} item${itemsState.slots.length === 1 ? '' : 's'} within your ${formatCash(itemsState.budget)} Cash.`);
+        }
+      }
+
+      function swapStadiumItemSlot(slotIdx) {
+        if (itemsState.lockedSlots[slotIdx]) {
+          SFX.playLockedBounce();
+          showToast('Unlock this slot before swapping.');
+          return;
+        }
+        const pool = getEligibleItems();
+        const usedIds = new Set(itemsState.slots.filter((_, idx) => idx !== slotIdx));
+        const currentId = itemsState.slots[slotIdx];
+        if (currentId) usedIds.add(currentId);
+
+        let otherCost = 0;
+        itemsState.slots.forEach((id, idx) => {
+          if (idx !== slotIdx) {
+            const it = getItemById(id);
+            if (it) otherCost += it.cost;
+          }
+        });
+        const maxForSlot = itemsState.budget > 0 ? Math.max(0, itemsState.budget - otherCost) : 0;
+
+        let candidates = pool.filter((it) => !usedIds.has(it.id) && (maxForSlot <= 0 || it.cost <= maxForSlot));
+        if (candidates.length === 0 && maxForSlot > 0) {
+          candidates = pool.filter((it) => !usedIds.has(it.id));
+        }
+        if (candidates.length === 0) {
+          showToast('No other eligible items available to swap.');
+          return;
+        }
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        itemsState.slots[slotIdx] = chosen.id;
+        itemsState.revealedSlots.delete(slotIdx);
+        SFX.playPowerLand();
+        renderItemsUI();
+      }
+
+      function renderItemsUI() {
+        if (!itemsEl.poolBadge) return;
+        const eligible = getEligibleItems();
+        itemsEl.poolBadge.textContent = `${eligible.length} Item${eligible.length === 1 ? '' : 's'}`;
+
+        // Sync category filter styles
+        if (itemsEl.catFilters) {
+          itemsEl.catFilters.querySelectorAll('button[data-item-cat]').forEach((btn) => {
+            const cat = btn.getAttribute('data-item-cat');
+            const active = itemsState.categories.includes(cat);
+            btn.setAttribute('aria-pressed', String(active));
+            const st = ITEM_CAT_STYLE[cat];
+            btn.className = `px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${active ? st.filterOn : st.filterOff}`;
+          });
+        }
+
+        // Sync rarity filter styles
+        if (itemsEl.rarityFilters) {
+          itemsEl.rarityFilters.querySelectorAll('button[data-item-rarity]').forEach((btn) => {
+            const rar = btn.getAttribute('data-item-rarity');
+            const active = itemsState.rarities.includes(rar);
+            btn.setAttribute('aria-pressed', String(active));
+            const st = ITEM_RARITY_STYLE[rar];
+            btn.className = `px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${active ? st.filterOn : st.filterOff}`;
+          });
+        }
+
+        // Sync slot count picker
+        if (itemsEl.slotPicker) {
+          itemsEl.slotPicker.querySelectorAll('button[data-item-slots]').forEach((btn) => {
+            const n = Number(btn.getAttribute('data-item-slots'));
+            btn.className = n === itemsState.slotCount
+              ? 'px-2.5 py-1 rounded text-xs font-black btn-stadium-orange transition cursor-pointer'
+              : 'px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer';
+          });
+        }
+
+        if (itemsEl.budgetInput && document.activeElement !== itemsEl.budgetInput) {
+          itemsEl.budgetInput.value = itemsState.budget > 0 ? String(itemsState.budget) : '';
+        }
+
+        // Compute total cost & remaining cash
+        const activeItems = itemsState.slots.slice(0, itemsState.slotCount).map(getItemById).filter(Boolean);
+        const totalCash = activeItems.reduce((sum, it) => sum + it.cost, 0);
+        if (itemsEl.totalCost) itemsEl.totalCost.textContent = formatCash(totalCash);
+        if (itemsEl.remainingWrap && itemsEl.remainingCost) {
+          if (itemsState.budget > 0) {
+            const left = itemsState.budget - totalCash;
+            itemsEl.remainingWrap.classList.remove('hidden');
+            itemsEl.remainingWrap.classList.add('flex');
+            itemsEl.remainingCost.textContent = formatCash(left);
+            itemsEl.remainingCost.className = `font-armory text-xl font-black tabular-nums ${left < 0 ? 'text-rose-400' : 'text-emerald-300'}`;
+          } else {
+            itemsEl.remainingWrap.classList.add('hidden');
+            itemsEl.remainingWrap.classList.remove('flex');
+          }
+        }
+
+        // Render slots grid
+        if (activeItems.length === 0) {
+          if (itemsEl.emptyState) itemsEl.emptyState.classList.remove('hidden');
+          if (itemsEl.slotsGrid) itemsEl.slotsGrid.classList.add('hidden');
+        } else {
+          if (itemsEl.emptyState) itemsEl.emptyState.classList.add('hidden');
+          if (itemsEl.slotsGrid) {
+            itemsEl.slotsGrid.classList.remove('hidden');
+            itemsEl.slotsGrid.innerHTML = activeItems.map((it, idx) => {
+              const isLocked = Boolean(itemsState.lockedSlots[idx]);
+              const isRevealed = itemsState.revealedSlots.has(idx);
+              const catSt = ITEM_CAT_STYLE[it.category];
+              const rarSt = ITEM_RARITY_STYLE[it.rarity];
+              const borderCls = isLocked ? 'border-amber-400/85 shadow-[0_0_16px_rgba(251,191,36,0.22)]' : rarSt.border;
+              return `
+                <article class="armory-card p-4 flex flex-col justify-between gap-3 border ${borderCls}" data-item-card-idx="${idx}">
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-950/90 text-sky-200 border border-sky-400/30">Slot ${idx + 1}</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${catSt.badge}">${catSt.icon}${escapeHtml(it.category)}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${rarSt.badge}">${escapeHtml(it.rarity)}</span>
+                      </div>
+                      <span class="font-armory text-lg font-black text-amber-300 tabular-nums shrink-0">${formatCash(it.cost)}</span>
+                    </div>
+                    <button type="button" data-item-toggle-desc="${idx}" class="w-full text-left group cursor-pointer">
+                      <h4 class="font-armory text-xl sm:text-2xl font-black uppercase tracking-wide text-white group-hover:text-sky-200 transition break-words">${escapeHtml(it.name)}</h4>
+                      <div class="text-[11px] font-semibold text-sky-300/75 mt-0.5">${isRevealed ? 'Hide stats ▲' : 'Click to show stats ▼'}</div>
+                    </button>
+                    ${isRevealed ? `<p class="text-xs leading-relaxed text-sky-100/90 bg-[#061124]/75 border border-sky-400/20 rounded-lg p-2.5">${escapeHtml(it.desc)}</p>` : ''}
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-sky-400/15">
+                    <button type="button" data-item-lock="${idx}" aria-pressed="${isLocked}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider border transition cursor-pointer ${isLocked ? 'bg-amber-400/20 border-amber-400/75 text-amber-200' : 'bg-blue-950/70 border-sky-400/25 text-sky-200 hover:border-amber-300/60'}">
+                      ${isLocked ? 'Locked' : 'Lock'}
+                    </button>
+                    <button type="button" data-item-swap="${idx}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/35 transition cursor-pointer">
+                      Swap
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('');
+          }
+        }
+
+        if (itemsState.showBrowse) {
+          renderItemsBrowseDrawer();
+        }
+      }
+
+      function renderItemsBrowseDrawer() {
+        if (!itemsEl.browseGrid) return;
+        const q = (itemsState.searchQuery || '').trim().toLowerCase();
+        const list = getEligibleItems().filter((it) => {
+          if (!q) return true;
+          return it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.category.toLowerCase().includes(q) || it.rarity.toLowerCase().includes(q);
+        });
+        itemsEl.browseGrid.innerHTML = list.map((it) => {
+          const catSt = ITEM_CAT_STYLE[it.category];
+          const rarSt = ITEM_RARITY_STYLE[it.rarity];
+          return `
+            <div class="p-3 rounded-lg bg-[#08152d]/85 border ${rarSt.border} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-armory text-lg font-black uppercase text-white">${escapeHtml(it.name)}</span>
+                <span class="font-armory text-base font-black text-amber-300 tabular-nums">${formatCash(it.cost)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border ${catSt.badge}">${escapeHtml(it.category)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border ${rarSt.badge}">${escapeHtml(it.rarity)}</span>
+              </div>
+              <p class="text-[11px] leading-snug text-sky-100/85">${escapeHtml(it.desc)}</p>
+            </div>
+          `;
+        }).join('') || '<p class="text-xs text-sky-200/70 col-span-full py-4 text-center">No items match your current filters.</p>';
+      }
+
+      // Wire Items tab events
+      if (itemsEl.rollBtn) itemsEl.rollBtn.addEventListener('click', rollStadiumItems);
+      if (itemsEl.catFilters) {
+        itemsEl.catFilters.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-item-cat]');
+          if (!btn) return;
+          const cat = btn.getAttribute('data-item-cat');
+          const exists = itemsState.categories.includes(cat);
+          if (exists && itemsState.categories.length === 1) {
+            showToast('Keep at least one category enabled.');
+            return;
+          }
+          itemsState.categories = exists
+            ? itemsState.categories.filter((c) => c !== cat)
+            : [...itemsState.categories, cat];
+          SFX.playClick();
+          renderItemsUI();
+        });
+      }
+      if (itemsEl.rarityFilters) {
+        itemsEl.rarityFilters.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-item-rarity]');
+          if (!btn) return;
+          const rar = btn.getAttribute('data-item-rarity');
+          const exists = itemsState.rarities.includes(rar);
+          if (exists && itemsState.rarities.length === 1) {
+            showToast('Keep at least one rarity enabled.');
+            return;
+          }
+          itemsState.rarities = exists
+            ? itemsState.rarities.filter((r) => r !== rar)
+            : [...itemsState.rarities, rar];
+          SFX.playClick();
+          renderItemsUI();
+        });
+      }
+      if (itemsEl.slotPicker) {
+        itemsEl.slotPicker.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-item-slots]');
+          if (!btn) return;
+          itemsState.slotCount = Number(btn.getAttribute('data-item-slots')) || 6;
+          SFX.playClick();
+          renderItemsUI();
+        });
+      }
+      if (itemsEl.budgetInput) {
+        itemsEl.budgetInput.addEventListener('input', (e) => {
+          const val = parseInt(String(e.target.value).replace(/[^0-9]/g, ''), 10);
+          itemsState.budget = Number.isFinite(val) && val > 0 ? val : 0;
+          renderItemsUI();
+        });
+        itemsEl.budgetInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            rollStadiumItems();
+          }
+        });
+      }
+      if (itemsEl.budgetClearBtn) {
+        itemsEl.budgetClearBtn.addEventListener('click', () => {
+          itemsState.budget = 0;
+          if (itemsEl.budgetInput) itemsEl.budgetInput.value = '';
+          SFX.playClick();
+          renderItemsUI();
+        });
+      }
+      if (itemsEl.unlockAllBtn) {
+        itemsEl.unlockAllBtn.addEventListener('click', () => {
+          itemsState.lockedSlots = [false, false, false, false, false, false];
+          SFX.playLock(false);
+          renderItemsUI();
+          showToast('Unlocked all item slots.');
+        });
+      }
+      if (itemsEl.copyBtn) {
+        itemsEl.copyBtn.addEventListener('click', () => {
+          const activeItems = itemsState.slots.slice(0, itemsState.slotCount).map(getItemById).filter(Boolean);
+          if (activeItems.length === 0) {
+            showToast('Roll some items first.');
+            return;
+          }
+          const total = activeItems.reduce((s, it) => s + it.cost, 0);
+          const lines = [
+            `Stadium Item Build (${formatCash(total)} Cash):`,
+            ...activeItems.map((it, i) => `${i + 1}. ${it.name} [${it.category} / ${it.rarity} — ${formatCash(it.cost)}]`)
+          ];
+          navigator.clipboard.writeText(lines.join('\n')).then(() => {
+            SFX.playClick('open');
+            showToast('Item build copied to clipboard!');
+          }).catch(() => showToast('Could not copy build.'));
+        });
+      }
+      if (itemsEl.browseToggleBtn) {
+        itemsEl.browseToggleBtn.addEventListener('click', () => {
+          itemsState.showBrowse = !itemsState.showBrowse;
+          itemsEl.browseToggleBtn.setAttribute('aria-expanded', String(itemsState.showBrowse));
+          if (itemsEl.browseDrawer) itemsEl.browseDrawer.classList.toggle('hidden', !itemsState.showBrowse);
+          SFX.playClick(itemsState.showBrowse ? 'open' : 'close');
+          if (itemsState.showBrowse) renderItemsBrowseDrawer();
+        });
+      }
+      if (itemsEl.searchInput) {
+        itemsEl.searchInput.addEventListener('input', (e) => {
+          itemsState.searchQuery = e.target.value || '';
+          renderItemsBrowseDrawer();
+        });
+      }
+      if (itemsEl.slotsGrid) {
+        itemsEl.slotsGrid.addEventListener('click', (e) => {
+          const lockBtn = e.target.closest('button[data-item-lock]');
+          if (lockBtn) {
+            const idx = Number(lockBtn.getAttribute('data-item-lock'));
+            itemsState.lockedSlots[idx] = !itemsState.lockedSlots[idx];
+            SFX.playLock(itemsState.lockedSlots[idx]);
+            renderItemsUI();
+            return;
+          }
+          const swapBtn = e.target.closest('button[data-item-swap]');
+          if (swapBtn) {
+            const idx = Number(swapBtn.getAttribute('data-item-swap'));
+            swapStadiumItemSlot(idx);
+            return;
+          }
+          const descBtn = e.target.closest('button[data-item-toggle-desc]');
+          if (descBtn) {
+            const idx = Number(descBtn.getAttribute('data-item-toggle-desc'));
+            if (itemsState.revealedSlots.has(idx)) itemsState.revealedSlots.delete(idx);
+            else itemsState.revealedSlots.add(idx);
+            SFX.playClick();
+            renderItemsUI();
+          }
+        });
+      }
+      renderItemsUI();
+
+      // ==================== SUB-TAB SWITCHERS (SOLO & GROUP) ====================
+      const soloTabPowersBtn = document.getElementById('solo-tab-powers-btn');
+      const soloTabItemsBtn = document.getElementById('solo-tab-items-btn');
+      const soloPowersPane = document.getElementById('solo-powers-pane');
+      const soloItemsPane = document.getElementById('solo-items-pane');
+
+      function setSoloSubTab(tab) {
+        const next = tab === 'items' ? 'items' : 'powers';
+        itemsState.subTab = next;
+        const isItems = next === 'items';
+        if (soloPowersPane) soloPowersPane.classList.toggle('hidden', isItems);
+        if (soloItemsPane) soloItemsPane.classList.toggle('hidden', !isItems);
+        if (soloTabPowersBtn) {
+          soloTabPowersBtn.setAttribute('aria-pressed', String(!isItems));
+          soloTabPowersBtn.className = `armory-score-wing ${!isItems ? 'armory-wing-blue-active' : 'armory-wing-blue-idle'} px-4 py-1.5 text-xs sm:text-sm font-armory font-black uppercase tracking-wider cursor-pointer`;
+        }
+        if (soloTabItemsBtn) {
+          soloTabItemsBtn.setAttribute('aria-pressed', String(isItems));
+          soloTabItemsBtn.className = `armory-score-wing ${isItems ? 'armory-wing-gold-active' : 'armory-wing-gold-idle'} px-4 py-1.5 text-xs sm:text-sm font-armory font-black uppercase tracking-wider cursor-pointer`;
+        }
+        if (isItems) renderItemsUI();
+      }
+
+      if (soloTabPowersBtn) soloTabPowersBtn.addEventListener('click', () => { SFX.playClick(); setSoloSubTab('powers'); });
+      if (soloTabItemsBtn) soloTabItemsBtn.addEventListener('click', () => { SFX.playClick(); setSoloSubTab('items'); });
+
+      // ==================== GROUP SQUAD ITEMS RANDOMIZER ====================
+      const groupItemsState = {
+        subTab: 'powers', // 'powers' | 'items'
+        categories: ['Weapon', 'Ability', 'Survival'],
+        rarities: ['Common', 'Rare', 'Epic'],
+        slotCount: 6,
+        budget: 0,
+        memberSlots: [[], [], [], [], []], // per member index 0..4 -> array of item IDs
+        memberLocks: [
+          [false, false, false, false, false, false],
+          [false, false, false, false, false, false],
+          [false, false, false, false, false, false],
+          [false, false, false, false, false, false],
+          [false, false, false, false, false, false]
+        ],
+        revealedKeys: new Set(), // `${memberIdx}-${slotIdx}`
+        showBrowse: false,
+        searchQuery: ''
+      };
+
+      const gItemsEl = {
+        tabPowersBtn: document.getElementById('group-tab-powers-btn'),
+        tabItemsBtn: document.getElementById('group-tab-items-btn'),
+        powersPane: document.getElementById('group-powers-pane'),
+        itemsPane: document.getElementById('group-items-pane'),
+        poolBadge: document.getElementById('gitems-pool-badge'),
+        rollAllBtn: document.getElementById('gitems-roll-all-btn'),
+        catFilters: document.getElementById('gitems-category-filters'),
+        rarityFilters: document.getElementById('gitems-rarity-filters'),
+        slotPicker: document.getElementById('gitems-slot-picker'),
+        budgetInput: document.getElementById('gitems-budget-input'),
+        budgetClearBtn: document.getElementById('gitems-budget-clear-btn'),
+        unlockAllBtn: document.getElementById('gitems-unlock-all-btn'),
+        copyBtn: document.getElementById('gitems-copy-btn'),
+        browseToggleBtn: document.getElementById('gitems-browse-toggle-btn'),
+        emptyState: document.getElementById('gitems-empty-state'),
+        squadGrid: document.getElementById('gitems-squad-grid'),
+        browseDrawer: document.getElementById('gitems-browse-drawer'),
+        searchInput: document.getElementById('gitems-search-input'),
+        browseGrid: document.getElementById('gitems-browse-grid')
+      };
+
+      function setGroupSubTab(tab) {
+        const next = tab === 'items' ? 'items' : 'powers';
+        groupItemsState.subTab = next;
+        const isItems = next === 'items';
+        if (gItemsEl.powersPane) gItemsEl.powersPane.classList.toggle('hidden', isItems);
+        if (gItemsEl.itemsPane) gItemsEl.itemsPane.classList.toggle('hidden', !isItems);
+        if (gItemsEl.tabPowersBtn) {
+          gItemsEl.tabPowersBtn.setAttribute('aria-pressed', String(!isItems));
+          gItemsEl.tabPowersBtn.className = `armory-score-wing ${!isItems ? 'armory-wing-red-active' : 'armory-wing-red-idle'} px-4 py-1.5 text-xs sm:text-sm font-armory font-black uppercase tracking-wider cursor-pointer`;
+        }
+        if (gItemsEl.tabItemsBtn) {
+          gItemsEl.tabItemsBtn.setAttribute('aria-pressed', String(isItems));
+          gItemsEl.tabItemsBtn.className = `armory-score-wing ${isItems ? 'armory-wing-gold-active' : 'armory-wing-gold-idle'} px-4 py-1.5 text-xs sm:text-sm font-armory font-black uppercase tracking-wider cursor-pointer`;
+        }
+        if (isItems) renderGroupItemsUI();
+      }
+
+      function getGroupEligibleItems() {
+        return STADIUM_ITEMS.filter(
+          (it) => groupItemsState.categories.includes(it.category) && groupItemsState.rarities.includes(it.rarity)
+        );
+      }
+
+      function rollItemsForMember(memberIdx, playSfx = true) {
+        const pool = getGroupEligibleItems();
+        if (pool.length === 0) {
+          showToast('Enable at least one Category and Rarity first.');
+          return false;
+        }
+        const targetCount = groupItemsState.slotCount;
+        const curSlots = groupItemsState.memberSlots[memberIdx] || [];
+        const locks = groupItemsState.memberLocks[memberIdx] || [false, false, false, false, false, false];
+        const nextSlots = new Array(targetCount).fill(null);
+        const usedIds = new Set();
+        let lockedCost = 0;
+
+        for (let i = 0; i < targetCount; i++) {
+          if (locks[i] && curSlots[i]) {
+            const existing = getItemById(curSlots[i]);
+            if (existing) {
+              nextSlots[i] = existing.id;
+              usedIds.add(existing.id);
+              lockedCost += existing.cost;
+            }
+          }
+        }
+
+        const openIndices = [];
+        for (let i = 0; i < targetCount; i++) {
+          if (!nextSlots[i]) openIndices.push(i);
+        }
+
+        if (openIndices.length === 0) {
+          if (playSfx) {
+            SFX.playLockedBounce();
+            showToast('All slots for this player are locked!');
+          }
+          return false;
+        }
+
+        const remainingBudget = groupItemsState.budget > 0 ? Math.max(0, groupItemsState.budget - lockedCost) : 0;
+        const picked = pickRandomItemSubset(pool, openIndices.length, usedIds, remainingBudget);
+
+        openIndices.forEach((slotIdx, pIdx) => {
+          if (picked[pIdx]) {
+            nextSlots[slotIdx] = picked[pIdx].id;
+            groupItemsState.revealedKeys.delete(`${memberIdx}-${slotIdx}`);
+          }
+        });
+
+        groupItemsState.memberSlots[memberIdx] = nextSlots.filter(Boolean);
+        if (playSfx) {
+          SFX.playPowerLand();
+          renderGroupItemsUI();
+        }
+        return true;
+      }
+
+      function rollGroupStadiumItems() {
+        const pool = getGroupEligibleItems();
+        if (pool.length === 0) {
+          showToast('Enable at least one Category and Rarity first.');
+          return;
+        }
+        let anyRolled = false;
+        for (let m = 0; m < groupState.size; m++) {
+          if (rollItemsForMember(m, false)) anyRolled = true;
+        }
+        if (groupItemsState.budget > 0) {
+          const cheapest = Math.min(...pool.map((it) => it.cost));
+          if (groupItemsState.budget < cheapest) {
+            SFX.playLockedBounce();
+            showToast(`Not enough Cash for any eligible item (cheapest is ${formatCash(cheapest)}).`);
+            return;
+          }
+        }
+        if (!anyRolled) {
+          SFX.playLockedBounce();
+          showToast('All squad item slots are locked!');
+          return;
+        }
+        SFX.playMysteryQueue();
+        setTimeout(() => SFX.playPowerLand(), 140);
+        renderGroupItemsUI();
+      }
+
+      function swapGroupItemSlot(memberIdx, slotIdx) {
+        if (groupItemsState.memberLocks[memberIdx][slotIdx]) {
+          SFX.playLockedBounce();
+          showToast('Unlock this slot before swapping.');
+          return;
+        }
+        const pool = getGroupEligibleItems();
+        const curSlots = groupItemsState.memberSlots[memberIdx] || [];
+        const usedIds = new Set(curSlots.filter((_, idx) => idx !== slotIdx));
+        if (curSlots[slotIdx]) usedIds.add(curSlots[slotIdx]);
+
+        let otherCost = 0;
+        curSlots.forEach((id, idx) => {
+          if (idx !== slotIdx) {
+            const it = getItemById(id);
+            if (it) otherCost += it.cost;
+          }
+        });
+        const maxForSlot = groupItemsState.budget > 0 ? Math.max(0, groupItemsState.budget - otherCost) : 0;
+        let candidates = pool.filter((it) => !usedIds.has(it.id) && (maxForSlot <= 0 || it.cost <= maxForSlot));
+        if (candidates.length === 0 && maxForSlot > 0) {
+          candidates = pool.filter((it) => !usedIds.has(it.id));
+        }
+        if (candidates.length === 0) {
+          showToast('No other eligible items available to swap.');
+          return;
+        }
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        groupItemsState.memberSlots[memberIdx][slotIdx] = chosen.id;
+        groupItemsState.revealedKeys.delete(`${memberIdx}-${slotIdx}`);
+        SFX.playPowerLand();
+        renderGroupItemsUI();
+      }
+
+      function renderGroupItemsBrowseDrawer() {
+        if (!gItemsEl.browseGrid) return;
+        const q = (groupItemsState.searchQuery || '').trim().toLowerCase();
+        const list = getGroupEligibleItems().filter((it) => {
+          if (!q) return true;
+          return it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.category.toLowerCase().includes(q) || it.rarity.toLowerCase().includes(q);
+        });
+        gItemsEl.browseGrid.innerHTML = list.map((it) => {
+          const catSt = ITEM_CAT_STYLE[it.category];
+          const rarSt = ITEM_RARITY_STYLE[it.rarity];
+          return `
+            <div class="p-3 rounded-lg bg-[#08152d]/85 border ${rarSt.border} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-armory text-lg font-black uppercase text-white">${escapeHtml(it.name)}</span>
+                <span class="font-armory text-base font-black text-amber-300 tabular-nums">${formatCash(it.cost)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border ${catSt.badge}">${escapeHtml(it.category)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border ${rarSt.badge}">${escapeHtml(it.rarity)}</span>
+              </div>
+              <p class="text-[11px] leading-snug text-sky-100/85">${escapeHtml(it.desc)}</p>
+            </div>
+          `;
+        }).join('') || '<p class="text-xs text-sky-200/70 col-span-full py-4 text-center">No items match your current filters.</p>';
+      }
+
+      function renderGroupItemsUI() {
+        if (!gItemsEl.poolBadge) return;
+        const eligible = getGroupEligibleItems();
+        gItemsEl.poolBadge.textContent = `${eligible.length} Item${eligible.length === 1 ? '' : 's'}`;
+
+        if (gItemsEl.catFilters) {
+          gItemsEl.catFilters.querySelectorAll('button[data-gitem-cat]').forEach((btn) => {
+            const cat = btn.getAttribute('data-gitem-cat');
+            const active = groupItemsState.categories.includes(cat);
+            btn.setAttribute('aria-pressed', String(active));
+            const st = ITEM_CAT_STYLE[cat];
+            btn.className = `px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${active ? st.filterOn : st.filterOff}`;
+          });
+        }
+
+        if (gItemsEl.rarityFilters) {
+          gItemsEl.rarityFilters.querySelectorAll('button[data-gitem-rarity]').forEach((btn) => {
+            const rar = btn.getAttribute('data-gitem-rarity');
+            const active = groupItemsState.rarities.includes(rar);
+            btn.setAttribute('aria-pressed', String(active));
+            const st = ITEM_RARITY_STYLE[rar];
+            btn.className = `px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${active ? st.filterOn : st.filterOff}`;
+          });
+        }
+
+        if (gItemsEl.slotPicker) {
+          gItemsEl.slotPicker.querySelectorAll('button[data-gitem-slots]').forEach((btn) => {
+            const n = Number(btn.getAttribute('data-gitem-slots'));
+            btn.className = n === groupItemsState.slotCount
+              ? 'px-2.5 py-1 rounded text-xs font-black btn-stadium-orange transition cursor-pointer'
+              : 'px-2.5 py-1 rounded text-xs font-black text-sky-200 hover:text-white transition cursor-pointer';
+          });
+        }
+
+        if (gItemsEl.budgetInput && document.activeElement !== gItemsEl.budgetInput) {
+          gItemsEl.budgetInput.value = groupItemsState.budget > 0 ? String(groupItemsState.budget) : '';
+        }
+
+        let hasAnyRolled = false;
+        for (let m = 0; m < groupState.size; m++) {
+          if ((groupItemsState.memberSlots[m] || []).length > 0) {
+            hasAnyRolled = true;
+            break;
+          }
+        }
+
+        if (!hasAnyRolled) {
+          if (gItemsEl.emptyState) gItemsEl.emptyState.classList.remove('hidden');
+          if (gItemsEl.squadGrid) gItemsEl.squadGrid.classList.add('hidden');
+        } else {
+          if (gItemsEl.emptyState) gItemsEl.emptyState.classList.add('hidden');
+          if (gItemsEl.squadGrid) {
+            gItemsEl.squadGrid.classList.remove('hidden');
+            const activeMembers = groupState.members.slice(0, groupState.size);
+            gItemsEl.squadGrid.innerHTML = activeMembers.map((member, mIdx) => {
+              const items = (groupItemsState.memberSlots[mIdx] || []).slice(0, groupItemsState.slotCount).map(getItemById).filter(Boolean);
+              const totalCash = items.reduce((s, it) => s + it.cost, 0);
+              const matchedRes = groupState.results.find((r) => r.memberIdx === mIdx);
+              const matchedHero = matchedRes ? HEROES.find((h) => h.id === matchedRes.heroId) : null;
+              const playerName = (member.name || `Player ${mIdx + 1}`).trim() || `Player ${mIdx + 1}`;
+              return `
+                <article class="armory-panel p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-sky-400/15">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="font-armory text-xl font-black uppercase tracking-wide text-white">${escapeHtml(playerName)}</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-950/85 text-sky-200 border border-sky-400/30">${escapeHtml(member.role)}</span>
+                        ${matchedHero ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-400/15 text-amber-200 border border-amber-400/40">${escapeHtml(matchedHero.name)}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-armory text-lg font-black text-amber-300 tabular-nums">${formatCash(totalCash)}${groupItemsState.budget > 0 ? `<span class="text-xs font-sans font-bold ${groupItemsState.budget - totalCash < 0 ? 'text-rose-400' : 'text-emerald-300/90'} ml-1">(${formatCash(groupItemsState.budget - totalCash)} left)</span>` : ''}</span>
+                      <button type="button" data-gitem-reroll-member="${mIdx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 transition cursor-pointer">Reroll</button>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    ${items.map((it, sIdx) => {
+                      const isLocked = Boolean(groupItemsState.memberLocks[mIdx][sIdx]);
+                      const key = `${mIdx}-${sIdx}`;
+                      const isRevealed = groupItemsState.revealedKeys.has(key);
+                      const catSt = ITEM_CAT_STYLE[it.category];
+                      const rarSt = ITEM_RARITY_STYLE[it.rarity];
+                      const borderCls = isLocked ? 'border-amber-400/85 bg-amber-500/5' : rarSt.border;
+                      return `
+                        <div class="p-2.5 rounded-lg bg-[#08152d]/80 border ${borderCls} space-y-1.5">
+                          <div class="flex items-start justify-between gap-2">
+                            <button type="button" data-gitem-toggle-desc="${key}" class="text-left min-w-0 flex-1 cursor-pointer group">
+                              <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] font-black uppercase text-sky-300/75">#${sIdx + 1}</span>
+                                <span class="font-armory text-lg font-black uppercase tracking-wide text-white group-hover:text-sky-200 transition break-words">${escapeHtml(it.name)}</span>
+                              </div>
+                              <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border ${catSt.badge}">${escapeHtml(it.category)}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border ${rarSt.badge}">${escapeHtml(it.rarity)}</span>
+                                <span class="text-[11px] font-black text-amber-300 tabular-nums">${formatCash(it.cost)}</span>
+                                <span class="text-[10px] text-sky-300/65">${isRevealed ? '▲' : '▼ stats'}</span>
+                              </div>
+                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button type="button" data-gitem-lock="${key}" aria-pressed="${isLocked}" class="px-2 py-1 rounded text-[10px] font-bold uppercase border transition cursor-pointer ${isLocked ? 'bg-amber-400/20 border-amber-400/75 text-amber-200' : 'bg-blue-950/75 border-sky-400/25 text-sky-200 hover:border-amber-300/60'}">${isLocked ? 'Locked' : 'Lock'}</button>
+                              <button type="button" data-gitem-swap="${key}" class="px-2 py-1 rounded text-[10px] font-bold uppercase bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/35 transition cursor-pointer">Swap</button>
+                            </div>
+                          </div>
+                          ${isRevealed ? `<p class="text-[11px] leading-snug text-sky-100/90 bg-[#050e1f]/80 border border-sky-400/20 rounded p-2">${escapeHtml(it.desc)}</p>` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </article>
+              `;
+            }).join('');
+          }
+        }
+
+        if (groupItemsState.showBrowse) {
+          renderGroupItemsBrowseDrawer();
+        }
+      }
+
+      if (gItemsEl.tabPowersBtn) gItemsEl.tabPowersBtn.addEventListener('click', () => { SFX.playClick(); setGroupSubTab('powers'); });
+      if (gItemsEl.tabItemsBtn) gItemsEl.tabItemsBtn.addEventListener('click', () => { SFX.playClick(); setGroupSubTab('items'); });
+      if (gItemsEl.rollAllBtn) gItemsEl.rollAllBtn.addEventListener('click', rollGroupStadiumItems);
+
+      if (gItemsEl.catFilters) {
+        gItemsEl.catFilters.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-gitem-cat]');
+          if (!btn) return;
+          const cat = btn.getAttribute('data-gitem-cat');
+          const exists = groupItemsState.categories.includes(cat);
+          if (exists && groupItemsState.categories.length === 1) {
+            showToast('Keep at least one category enabled.');
+            return;
+          }
+          groupItemsState.categories = exists
+            ? groupItemsState.categories.filter((c) => c !== cat)
+            : [...groupItemsState.categories, cat];
+          SFX.playClick();
+          renderGroupItemsUI();
+        });
+      }
+      if (gItemsEl.rarityFilters) {
+        gItemsEl.rarityFilters.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-gitem-rarity]');
+          if (!btn) return;
+          const rar = btn.getAttribute('data-gitem-rarity');
+          const exists = groupItemsState.rarities.includes(rar);
+          if (exists && groupItemsState.rarities.length === 1) {
+            showToast('Keep at least one rarity enabled.');
+            return;
+          }
+          groupItemsState.rarities = exists
+            ? groupItemsState.rarities.filter((r) => r !== rar)
+            : [...groupItemsState.rarities, rar];
+          SFX.playClick();
+          renderGroupItemsUI();
+        });
+      }
+      if (gItemsEl.slotPicker) {
+        gItemsEl.slotPicker.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-gitem-slots]');
+          if (!btn) return;
+          groupItemsState.slotCount = Number(btn.getAttribute('data-gitem-slots')) || 6;
+          SFX.playClick();
+          renderGroupItemsUI();
+        });
+      }
+      if (gItemsEl.budgetInput) {
+        gItemsEl.budgetInput.addEventListener('input', (e) => {
+          const val = parseInt(String(e.target.value).replace(/[^0-9]/g, ''), 10);
+          groupItemsState.budget = Number.isFinite(val) && val > 0 ? val : 0;
+          renderGroupItemsUI();
+        });
+        gItemsEl.budgetInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            rollGroupStadiumItems();
+          }
+        });
+      }
+      if (gItemsEl.budgetClearBtn) {
+        gItemsEl.budgetClearBtn.addEventListener('click', () => {
+          groupItemsState.budget = 0;
+          if (gItemsEl.budgetInput) gItemsEl.budgetInput.value = '';
+          SFX.playClick();
+          renderGroupItemsUI();
+        });
+      }
+      if (gItemsEl.unlockAllBtn) {
+        gItemsEl.unlockAllBtn.addEventListener('click', () => {
+          groupItemsState.memberLocks = groupItemsState.memberLocks.map(() => [false, false, false, false, false, false]);
+          SFX.playLock(false);
+          renderGroupItemsUI();
+          showToast('Unlocked all squad item slots.');
+        });
+      }
+      if (gItemsEl.copyBtn) {
+        gItemsEl.copyBtn.addEventListener('click', () => {
+          const lines = [];
+          for (let m = 0; m < groupState.size; m++) {
+            const items = (groupItemsState.memberSlots[m] || []).slice(0, groupItemsState.slotCount).map(getItemById).filter(Boolean);
+            if (items.length === 0) continue;
+            const total = items.reduce((s, it) => s + it.cost, 0);
+            const name = (groupState.members[m].name || `Player ${m + 1}`).trim() || `Player ${m + 1}`;
+            lines.push(`${name} (${groupState.members[m].role} — ${formatCash(total)} Cash): ${items.map((it) => it.name).join(', ')}`);
+          }
+          if (lines.length === 0) {
+            showToast('Roll squad items first.');
+            return;
+          }
+          navigator.clipboard.writeText(lines.join('\n')).then(() => {
+            SFX.playClick('open');
+            showToast('Squad item builds copied!');
+          }).catch(() => showToast('Could not copy squad builds.'));
+        });
+      }
+      if (gItemsEl.browseToggleBtn) {
+        gItemsEl.browseToggleBtn.addEventListener('click', () => {
+          groupItemsState.showBrowse = !groupItemsState.showBrowse;
+          gItemsEl.browseToggleBtn.setAttribute('aria-expanded', String(groupItemsState.showBrowse));
+          if (gItemsEl.browseDrawer) gItemsEl.browseDrawer.classList.toggle('hidden', !groupItemsState.showBrowse);
+          SFX.playClick(groupItemsState.showBrowse ? 'open' : 'close');
+          if (groupItemsState.showBrowse) renderGroupItemsBrowseDrawer();
+        });
+      }
+      if (gItemsEl.searchInput) {
+        gItemsEl.searchInput.addEventListener('input', (e) => {
+          groupItemsState.searchQuery = e.target.value || '';
+          renderGroupItemsBrowseDrawer();
+        });
+      }
+      if (gItemsEl.squadGrid) {
+        gItemsEl.squadGrid.addEventListener('click', (e) => {
+          const rerollBtn = e.target.closest('button[data-gitem-reroll-member]');
+          if (rerollBtn) {
+            rollItemsForMember(Number(rerollBtn.getAttribute('data-gitem-reroll-member')), true);
+            return;
+          }
+          const lockBtn = e.target.closest('button[data-gitem-lock]');
+          if (lockBtn) {
+            const [mIdx, sIdx] = lockBtn.getAttribute('data-gitem-lock').split('-').map(Number);
+            groupItemsState.memberLocks[mIdx][sIdx] = !groupItemsState.memberLocks[mIdx][sIdx];
+            SFX.playLock(groupItemsState.memberLocks[mIdx][sIdx]);
+            renderGroupItemsUI();
+            return;
+          }
+          const swapBtn = e.target.closest('button[data-gitem-swap]');
+          if (swapBtn) {
+            const [mIdx, sIdx] = swapBtn.getAttribute('data-gitem-swap').split('-').map(Number);
+            swapGroupItemSlot(mIdx, sIdx);
+            return;
+          }
+          const descBtn = e.target.closest('button[data-gitem-toggle-desc]');
+          if (descBtn) {
+            const key = descBtn.getAttribute('data-gitem-toggle-desc');
+            if (groupItemsState.revealedKeys.has(key)) groupItemsState.revealedKeys.delete(key);
+            else groupItemsState.revealedKeys.add(key);
+            SFX.playClick();
+            renderGroupItemsUI();
+          }
+        });
+      }
+      renderGroupItemsUI();
+
       // ==================== INITIAL RENDER ====================
       renderRoles();
       preloadStadiumPortraits();
@@ -5621,6 +6864,24 @@
                   lockedSlots: Array.isArray(r.lockedSlots) ? [...r.lockedSlots] : [false, false, false, false]
                 }))
               : []
+          },
+          items: {
+            subTab: itemsState.subTab || 'powers',
+            categories: Array.isArray(itemsState.categories) ? [...itemsState.categories] : ['Weapon', 'Ability', 'Survival'],
+            rarities: Array.isArray(itemsState.rarities) ? [...itemsState.rarities] : ['Common', 'Rare', 'Epic'],
+            slotCount: itemsState.slotCount,
+            budget: itemsState.budget,
+            slots: Array.isArray(itemsState.slots) ? [...itemsState.slots] : [],
+            lockedSlots: Array.isArray(itemsState.lockedSlots) ? [...itemsState.lockedSlots] : [false, false, false, false, false, false]
+          },
+          groupItems: {
+            subTab: groupItemsState.subTab || 'powers',
+            categories: Array.isArray(groupItemsState.categories) ? [...groupItemsState.categories] : ['Weapon', 'Ability', 'Survival'],
+            rarities: Array.isArray(groupItemsState.rarities) ? [...groupItemsState.rarities] : ['Common', 'Rare', 'Epic'],
+            slotCount: groupItemsState.slotCount,
+            budget: groupItemsState.budget,
+            memberSlots: Array.isArray(groupItemsState.memberSlots) ? groupItemsState.memberSlots.map((arr) => [...arr]) : [[], [], [], [], []],
+            memberLocks: Array.isArray(groupItemsState.memberLocks) ? groupItemsState.memberLocks.map((arr) => arr.map(Boolean)) : [[false,false,false,false,false,false],[false,false,false,false,false,false],[false,false,false,false,false,false],[false,false,false,false,false,false],[false,false,false,false,false,false]]
           }
         });
 
@@ -5714,6 +6975,58 @@
                     .catch(() => {});
                 }
               }
+            }
+
+            // Restore Solo Items state
+            if (snap.items && typeof snap.items === 'object') {
+              if (Array.isArray(snap.items.categories) && snap.items.categories.length > 0) {
+                itemsState.categories = [...snap.items.categories];
+              }
+              if (Array.isArray(snap.items.rarities) && snap.items.rarities.length > 0) {
+                itemsState.rarities = [...snap.items.rarities];
+              }
+              if (typeof snap.items.slotCount === 'number' && snap.items.slotCount >= 1 && snap.items.slotCount <= 6) {
+                itemsState.slotCount = snap.items.slotCount;
+              }
+              if (typeof snap.items.budget === 'number' && snap.items.budget >= 0) {
+                itemsState.budget = snap.items.budget;
+              }
+              if (Array.isArray(snap.items.slots)) {
+                itemsState.slots = [...snap.items.slots];
+              }
+              if (Array.isArray(snap.items.lockedSlots) && snap.items.lockedSlots.length === 6) {
+                itemsState.lockedSlots = snap.items.lockedSlots.map(Boolean);
+              }
+              if (snap.items.subTab === 'items' || snap.items.subTab === 'powers') {
+                setSoloSubTab(snap.items.subTab);
+              }
+              renderItemsUI();
+            }
+
+            // Restore Group Items state
+            if (snap.groupItems && typeof snap.groupItems === 'object') {
+              if (Array.isArray(snap.groupItems.categories) && snap.groupItems.categories.length > 0) {
+                groupItemsState.categories = [...snap.groupItems.categories];
+              }
+              if (Array.isArray(snap.groupItems.rarities) && snap.groupItems.rarities.length > 0) {
+                groupItemsState.rarities = [...snap.groupItems.rarities];
+              }
+              if (typeof snap.groupItems.slotCount === 'number' && snap.groupItems.slotCount >= 1 && snap.groupItems.slotCount <= 6) {
+                groupItemsState.slotCount = snap.groupItems.slotCount;
+              }
+              if (typeof snap.groupItems.budget === 'number' && snap.groupItems.budget >= 0) {
+                groupItemsState.budget = snap.groupItems.budget;
+              }
+              if (Array.isArray(snap.groupItems.memberSlots) && snap.groupItems.memberSlots.length === 5) {
+                groupItemsState.memberSlots = snap.groupItems.memberSlots.map((arr) => Array.isArray(arr) ? [...arr] : []);
+              }
+              if (Array.isArray(snap.groupItems.memberLocks) && snap.groupItems.memberLocks.length === 5) {
+                groupItemsState.memberLocks = snap.groupItems.memberLocks.map((arr) => Array.isArray(arr) && arr.length === 6 ? arr.map(Boolean) : [false,false,false,false,false,false]);
+              }
+              if (snap.groupItems.subTab === 'items' || snap.groupItems.subTab === 'powers') {
+                setGroupSubTab(snap.groupItems.subTab);
+              }
+              renderGroupItemsUI();
             }
 
             // Restore active tab (Solo vs Group)
