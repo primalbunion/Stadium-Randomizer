@@ -972,6 +972,14 @@
           </svg>
           <span id="sfx-label" class="hidden sm:inline text-[10px] font-black uppercase tracking-wider">SFX</span>
         </button>
+        <button id="update-available-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/70 text-emerald-200 hover:text-white shadow-[0_0_16px_rgba(52,211,153,0.35)] transition cursor-pointer animate-pulse" title="A new update is available — click to reload">
+          <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="text-[10px] font-black uppercase tracking-wider">Update</span>
+        </button>
         <div id="overlay-tint-wrap" class="items-center gap-2 px-3 py-2 rounded-full bg-[#091428]/80 border border-sky-400/25 text-sky-200" title="Adjust transparent overlay backdrop tint">
           <span class="text-[10px] font-black uppercase tracking-wider text-sky-200/90">Tint</span>
           <input id="overlay-tint-slider" type="range" min="0" max="85" value="22" class="w-16 sm:w-20 accent-amber-400 cursor-pointer" aria-label="Overlay backdrop tint" />
@@ -1056,6 +1064,10 @@
     <section id="result-stage" aria-live="polite" class="armory-panel rounded-2xl overflow-hidden">
       <!-- Empty/Prompt State (before first role pick) -->
       <div id="empty-state" class="p-8 sm:p-11 text-center space-y-6">
+        <div id="dev-welcome-banner" class="max-w-xl mx-auto px-4 py-2.5 rounded-xl bg-[#09183b]/75 border border-sky-400/25 shadow-md text-xs sm:text-sm text-sky-100/90 leading-relaxed">
+          <span class="font-bold text-amber-300">Message from the developer:</span> For the best results I recommend choosing all roles, then using this randomizer to get a <em class="italic text-white">truly</em> random match! Good luck and have fun!
+        </div>
+
         <div class="coin-stage py-2">
           <div class="coin-arena-glow"></div>
           <button id="idle-coin-btn" type="button" title="Select Tank, Damage, or Support above to flip" class="coin-wrapper coin-idle cursor-pointer focus:outline-none group">
@@ -5784,6 +5796,51 @@
         exitModal.addEventListener('click', (e) => {
           if (e.target === exitModal) dismiss();
         });
+
+        // 3. Live GitHub Pages update detector + one-click Update button (preserves current session)
+        (function initLiveUpdateCheck() {
+          if (window.location.protocol !== 'https:') return;
+          const updBtn = document.getElementById('update-available-btn');
+          if (!updBtn) return;
+          let baselineSig = null;
+          let lastCheckAt = 0;
+
+          const fetchSig = async () => {
+            const checkUrl = window.location.origin + window.location.pathname + '?_chk=' + Date.now();
+            const res = await fetch(checkUrl, { cache: 'no-store' });
+            if (!res.ok) return null;
+            const etag = res.headers.get('etag') || '';
+            const lm = res.headers.get('last-modified') || '';
+            const txt = await res.text();
+            return `${etag}|${lm}|${txt.length}|${txt.slice(0, 160)}|${txt.slice(-160)}`;
+          };
+
+          const checkUpdate = async () => {
+            const now = Date.now();
+            if (now - lastCheckAt < 15000) return;
+            lastCheckAt = now;
+            try {
+              const sig = await fetchSig();
+              if (!sig) return;
+              if (baselineSig === null) {
+                baselineSig = sig;
+              } else if (sig !== baselineSig) {
+                updBtn.classList.remove('hidden');
+              }
+            } catch (_) {}
+          };
+
+          updBtn.addEventListener('click', () => {
+            try { syncSessionNow(); } catch (_) {}
+            const u = new URL(window.location.href);
+            u.searchParams.set('_v', String(Date.now()));
+            window.location.replace(u.toString());
+          });
+
+          checkUpdate();
+          setInterval(checkUpdate, 60000);
+          window.addEventListener('focus', checkUpdate);
+        })();
       })();
 
     })();

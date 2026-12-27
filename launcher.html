@@ -55,6 +55,15 @@
       transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
     .close-btn:hover { background: rgba(230, 57, 86, 0.28); border-color: rgba(230, 57, 86, 0.65); color: #ffffff; }
+    .titlebar-actions { -webkit-app-region: no-drag; display: flex; align-items: center; gap: 8px; }
+    .update-btn {
+      display: none; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 7px;
+      border: 1px solid rgba(52, 211, 153, 0.72); background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      cursor: pointer; box-shadow: 0 0 12px rgba(52, 211, 153, 0.3); transition: background 0.15s, color 0.15s;
+    }
+    .update-btn:hover { background: rgba(16, 185, 129, 0.35); color: #ffffff; }
+    .update-btn.is-visible { display: inline-flex; }
     .body { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
     .intro { font-size: 12.5px; color: #bae6fd; line-height: 1.45; }
     .mode-card {
@@ -120,7 +129,10 @@
           <div class="brand-sub">Choose Launch Mode</div>
         </div>
       </div>
-      <button id="close-btn" class="close-btn" type="button" title="Close">&times;</button>
+      <div class="titlebar-actions">
+        <button id="launcher-update-btn" class="update-btn" type="button" title="A new update is available — click to reload">&#8635; Update</button>
+        <button id="close-btn" class="close-btn" type="button" title="Close">&times;</button>
+      </div>
     </div>
 
     <div class="body">
@@ -196,6 +208,50 @@
     closeBtn.addEventListener('click', () => {
       if (window.armoryLauncher) window.armoryLauncher.quitApp();
     });
+
+    // Live GitHub Pages update check for launcher.html
+    (function initLauncherUpdateCheck() {
+      if (window.location.protocol !== 'https:') return;
+      const updBtn = document.getElementById('launcher-update-btn');
+      if (!updBtn) return;
+      let baselineSig = null;
+      let lastCheckAt = 0;
+
+      const fetchSig = async () => {
+        const checkUrl = window.location.origin + window.location.pathname + '?_chk=' + Date.now();
+        const res = await fetch(checkUrl, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const etag = res.headers.get('etag') || '';
+        const lm = res.headers.get('last-modified') || '';
+        const txt = await res.text();
+        return `${etag}|${lm}|${txt.length}|${txt.slice(0, 120)}|${txt.slice(-120)}`;
+      };
+
+      const checkUpdate = async () => {
+        const now = Date.now();
+        if (now - lastCheckAt < 15000) return;
+        lastCheckAt = now;
+        try {
+          const sig = await fetchSig();
+          if (!sig) return;
+          if (baselineSig === null) {
+            baselineSig = sig;
+          } else if (sig !== baselineSig) {
+            updBtn.classList.add('is-visible');
+          }
+        } catch (_) {}
+      };
+
+      updBtn.addEventListener('click', () => {
+        const u = new URL(window.location.href);
+        u.searchParams.set('_v', String(Date.now()));
+        window.location.replace(u.toString());
+      });
+
+      checkUpdate();
+      setInterval(checkUpdate, 60000);
+      window.addEventListener('focus', checkUpdate);
+    })();
   </script>
 </body>
 </html>
