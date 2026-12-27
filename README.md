@@ -1,0 +1,2 @@
+I made this to facilitate playing Stadium completely random with my friends. I did not want them to constantly have to download a new app and delete the old one when i updated it so i made this repo. if you stumble across it and like it, yay.
+Yes, I used Gemini to write the code, no assets are AI-generated, they are pulled from the game or were put in there by me. All text is from the game or written by me. I reviewed the code manually for errors, I most likely 100% missed some and theres probably some old code in there anyways.
