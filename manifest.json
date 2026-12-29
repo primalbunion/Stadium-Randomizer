@@ -1,0 +1,37 @@
+{
+  "id": "/Stadium-Randomizer/",
+  "name": "The Ultimate Randomizer Toolbox",
+  "short_name": "Randomizer Toolbox",
+  "description": "Multi-game mobile randomizer hub featuring Overwatch (with Perks & 2 Swap Heroes) and Overwatch Stadium (Powers & budget-aware Items).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070f1f",
+  "theme_color": "#070f1f",
+  "categories": [
+    "games",
+    "utilities",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

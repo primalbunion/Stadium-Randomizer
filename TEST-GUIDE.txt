@@ -1,0 +1,54 @@
+THE ULTIMATE RANDOMIZER TOOLBOX - TEST BUILD (v1.001)
+=====================================================
+
+LIVE GITHUB PAGES URL:
+  https://primalbunion.github.io/Stadium-Randomizer/
+
+GITHUB REPOSITORY (main branch, root):
+  https://github.com/primalbunion/Stadium-Randomizer
+
+PRIVACY & TERMS:
+  https://primalbunion.github.io/Stadium-Randomizer/privacy.html
+  https://primalbunion.github.io/Stadium-Randomizer/terms.html
+
+WHAT IS INCLUDED IN THIS TEST PACKAGE:
+  - index.html          (Full 4-mode app: Overwatch, OW Stadium, The Isle, Deadlock)
+  - manifest.json       (PWA manifest linked to /Stadium-Randomizer/)
+  - sw.js               (Offline cache: urt-mobile-v1001)
+  - privacy.html        (Final Privacy Policy, also available in-app)
+  - terms.html          (Final Terms & Conditions, also available in-app)
+  - icons/              (192px, 512px, and maskable 512px app icons)
+  - TEST-GUIDE.txt      (This file)
+
+HOW TO PUBLISH / UPDATE ON GITHUB:
+  1. Unzip this package and upload all files/folders (keeping the icons/
+     folder structure) to the root of the `main` branch at:
+     https://github.com/primalbunion/Stadium-Randomizer
+  2. GitHub Pages automatically serves the updated app at:
+     https://primalbunion.github.io/Stadium-Randomizer/
+  3. Anytime you want to push a fix or change later, just replace the
+     changed file(s) in that repo. (Bump CACHE_NAME in sw.js if you want
+     existing installed PWAs to force-refresh immediately.)
+
+HOW TO SEND TO TESTERS:
+  - Easiest (recommended): Share the live GitHub Pages link:
+    https://primalbunion.github.io/Stadium-Randomizer/
+    Testers on Android Chrome can tap the menu -> "Install app" /
+    "Add to Home screen" to run it like a native app.
+  - Direct file option: You can also send `index.html` directly if you
+    want someone to open it locally in a browser.
+
+HOW TESTERS UNLOCK THE COSMETICS PREVIEW:
+  1. Open the Cosmetics Pack menu inside the app.
+  2. Tap "Preview Unlock (Demo)" OR enter the demo unlock code:
+       URT-DEMO-2026
+  3. Test all 7 Themes, 7 Coin Finishes, and 7 Sparkle Effects globally
+     ("All") or individually per game.
+
+BEFORE FINAL GOOGLE PLAY STORE UPLOAD:
+  - Remove "Preview Unlock (Demo)" and the `URT-DEMO-2026` demo bypass.
+  - Replace `urt-unlock.your-name.workers.dev` with your live Cloudflare
+    Worker URL (once deployed).
+
+FEEDBACK / BUG REPORTS:
+  primalbuniongaming@gmail.com
