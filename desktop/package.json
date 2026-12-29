@@ -1,0 +1,41 @@
+{
+  "name": "the-ultimate-randomizer-toolbox",
+  "version": "1.0.1",
+  "description": "The Ultimate Randomizer Toolbox (v1.001) desktop test app",
+  "author": "PrimalBunion Developments",
+  "main": "main.js",
+  "scripts": {
+    "prepare:web": "node -e \"const fs=require('fs'),p=require('path');const d='app';fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(p.join(d,'icons'),{recursive:true});for(const f of ['index.html','manifest.json','sw.js','privacy.html','terms.html']){fs.copyFileSync(p.join('..',f),p.join(d,f));}for(const f of ['icon-192.png','icon-512.png','icon-maskable-512.png']){fs.copyFileSync(p.join('..','icons',f),p.join(d,'icons',f));}\"",
+    "start": "npm run prepare:web && electron .",
+    "dist:win": "npm run prepare:web && electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.primalbunion.randomizer",
+    "productName": "The Ultimate Randomizer Toolbox",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "icon.png",
+      "icon.ico",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "The-Ultimate-Randomizer-Toolbox-v1.001-Test.exe"
+    }
+  }
+}
